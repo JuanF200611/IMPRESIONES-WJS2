@@ -20,4 +20,4 @@ El instalador queda en `dist/`. `desktop-app.cmd` inicia la versión de desarrol
 
 ## Impresoras
 
-En el punto de venta, la app de escritorio carga las impresoras instaladas en Windows y guarda la preferencia del ticket. Reportes y currículums usan el diálogo de impresión del sistema.
+En el menú **Configuración** puedes cambiar el logo del sistema, el logo del ticket y la impresora predeterminada de tickets. En escritorio se listan las impresoras de Windows. En web se puede guardar el nombre preferido, pero el navegador abre su diálogo y no permite enumerar impresoras. Reportes y currículums usan el diálogo de impresión del sistema.

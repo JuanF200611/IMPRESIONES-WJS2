@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="css/inventario-modern.css">
     <link rel="stylesheet" href="css/servicios-publicos.css">
     <link rel="stylesheet" href="css/admin-layout.css">
+    <link rel="stylesheet" href="css/configuracion-panel.css">
 </head>
 <body>
 
@@ -27,7 +28,7 @@
     <!-- SIDEBAR - Menú que se puede ocultar/expandir -->
     <aside class="sidebar" id="sidebar">
         <a class="sidebar-brand" onclick="cargar('inicio')" aria-label="Ir al inicio">
-            <span class="brand-logo"><img src="ICONOS/LOGO.JPG" alt="WJS"></span>
+            <span class="brand-logo"><img src="ICONOS/LOGO.JPG" alt="WJS" data-wjs-system-logo></span>
             <span class="brand-copy"><strong>WJS</strong><small>IMPRESIONES Y PAPELERÍA</small></span>
         </a>
         <div class="user-box">
@@ -75,6 +76,9 @@
             <div class="menu-section-title"><span>ADMINISTRACIÓN</span></div>
             <a onclick="cargar('usuarios')" title="Usuarios">
                 <i class="fa-solid fa-users"></i><span>Usuarios</span>
+            </a>
+            <a onclick="cargar('configuracion')" title="Configuración">
+                <i class="fa-solid fa-gear"></i><span>Configuración</span>
             </a>
             <a class="logout" onclick="salir()" title="Cerrar sesión">
                 <i class="fa-solid fa-right-from-bracket"></i><span>Cerrar sesión</span>
@@ -180,6 +184,8 @@
 
 <!-- Firebase JS -->
 <script type="module" src="firebase-config.js"></script>
+<script type="module" src="js/configuracion.js"></script>
+<script type="module" src="js/app-branding.js"></script>
 <!-- Admin JS -->
 <script src="admin.js"></script>
 

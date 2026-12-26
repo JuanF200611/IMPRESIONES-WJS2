@@ -439,6 +439,11 @@ async function cargar(seccion) {
             `;
             break;
 
+        case "configuracion":
+            content.innerHTML = '<section id="configuracionRoot" class="configuracion-root"><div class="config-loading"><i class="fa-solid fa-spinner fa-spin"></i> Cargando configuración…</div></section>';
+            if (typeof window.renderConfiguracionPanel === 'function') window.renderConfiguracionPanel();
+            break;
+
         case "crearCV":
             content.innerHTML = `<iframe class="module-frame" src="curriculum.html?mode=crear&v=${Date.now()}" title="Crear currículum"></iframe>`;
             break;

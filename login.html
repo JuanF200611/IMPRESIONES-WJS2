@@ -106,7 +106,7 @@ button{
 <div class="login-container">
 
 <div class="login-form" id="loginBox">
-    <img src="ICONOS/LOGO.JPG" class="logo" alt="Logo de Impresiones WJS">
+    <img src="ICONOS/LOGO.JPG" class="logo" alt="Logo de Impresiones WJS" data-wjs-system-logo>
     <h2>Iniciar Sesión</h2>
 
     <input id="loginUser" value="WJS-" placeholder="WJS-0001" aria-label="Usuario" autocomplete="username">
@@ -272,6 +272,7 @@ if(!e.target.value.startsWith("WJS-"))
  e.target.value="WJS-";
 });
 </script>
+<script type="module" src="js/app-branding.js"></script>
 
 </body>
 </html>

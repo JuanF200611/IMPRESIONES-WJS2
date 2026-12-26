@@ -43,38 +43,19 @@ let impresoraPredeterminada = null;
 
 // ================= CONFIGURACION DE IMPRESORA =================
 function guardarImpresoraPredeterminada() {
-    try {
-        impresoraPredeterminada = {
-            nombre: 'Impresora Termica 80mm',
-            tipo: 'termica',
-            ancho: '80mm'
-        };
-        localStorage.setItem('impresoraPredeterminada', JSON.stringify(impresoraPredeterminada));
-        mostrarMensaje('✅ Impresora configurada', 'success');
-        
-        const btnImpresora = document.getElementById('btnConfigurarImpresora');
-        if (btnImpresora) {
-            btnImpresora.innerHTML = '🖨️ Impresora Lista';
-            btnImpresora.style.background = '#28a745';
-        }
-    } catch (error) {
-        console.error('Error:', error);
-    }
+    if (window.wjsPrinter) return window.wjsPrinter.openSettings('recibo');
+    mostrarMensaje('Configura la impresora desde el menú Configuración.', 'info');
 }
 
-function cargarImpresoraPredeterminada() {
+async function cargarImpresoraPredeterminada() {
     try {
-        const guardada = localStorage.getItem('impresoraPredeterminada');
-        if (guardada) {
-            impresoraPredeterminada = JSON.parse(guardada);
-            const btnImpresora = document.getElementById('btnConfigurarImpresora');
-            if (btnImpresora) {
-                btnImpresora.innerHTML = '🖨️ Impresora Lista';
-                btnImpresora.style.background = '#28a745';
-            }
-        }
+        const snapshot = await get(ref(db, 'configuracion/impresionTicket'));
+        const config = snapshot.exists() ? snapshot.val() : {};
+        impresoraPredeterminada = { printer: config.printerName || '', paper: config.paper || '80mm', copies: Number(config.copies) || 1 };
+        localStorage.setItem('impresoraPredeterminada', JSON.stringify(impresoraPredeterminada));
+        if (window.wjsPrinter?.setSettings) await window.wjsPrinter.setSettings('recibo', impresoraPredeterminada);
     } catch (error) {
-        console.error('Error:', error);
+        console.warn('No se pudo cargar la impresora guardada; se usará la del sistema.', error);
     }
 }
 
@@ -123,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async function inicializarApp() {
   try {
     cargarVendedor();
-    cargarImpresoraPredeterminada();
+    await cargarImpresoraPredeterminada();
     await cargarLogoTicketVenta();
     await cargarProductos();
     await cargarClientes();

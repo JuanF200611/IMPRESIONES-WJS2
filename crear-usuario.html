@@ -580,14 +580,11 @@
         <!-- Header -->
         <div class="header">
             <div class="logo">
-                <img src="ICONOS/LOGO.JPG" alt="Logo">
+                <img src="ICONOS/LOGO.JPG" alt="Logo" data-wjs-system-logo>
                 <h1>Gestión de Usuarios</h1>
             </div>
             <div class="nav-buttons">
                 <!-- SOLO QUEDA EL BOTÓN DE ACTUALIZAR -->
-                <button class="btn btn-logo-ticket" onclick="abrirEditorLogoTicket()">
-                    <i class="fas fa-image"></i> Logo del ticket
-                </button>
                 <button class="btn btn-primary" onclick="recargarUsuarios()">
                     <i class="fas fa-sync-alt"></i> Actualizar
                 </button>
@@ -874,16 +871,6 @@
     <!-- Mensajes flotantes -->
     <div class="message" id="message"></div>
 
-    <div class="logo-config-overlay" id="logoTicketModal" aria-hidden="true">
-        <section class="logo-config-card" role="dialog" aria-modal="true" aria-labelledby="logoTicketTitle">
-            <header class="logo-config-header"><div><span>PERSONALIZACIÓN</span><h2 id="logoTicketTitle"><i class="fas fa-receipt"></i> Logo del ticket</h2></div><button type="button" class="logo-config-close" onclick="cerrarEditorLogoTicket()" aria-label="Cerrar">&times;</button></header>
-            <p class="logo-config-note">Este logo aparecerá en el panel de ventas y en los recibos impresos. Se mostrará en blanco y negro.</p>
-            <div class="logo-config-preview"><img id="logoTicketPreview" src="ICONOS/LOGO_TICKET.png" alt="Vista previa del logo"></div>
-            <label class="logo-config-file" for="logoTicketFile"><i class="fas fa-cloud-arrow-up"></i><span><strong>Elegir imagen</strong><small>PNG, JPG o WEBP · hasta 10 MB</small></span><input type="file" id="logoTicketFile" accept="image/png,image/jpeg,image/webp"></label>
-            <div class="logo-config-actions"><button type="button" class="logo-config-reset" onclick="restablecerLogoTicket()">Usar logo original</button><button type="button" class="logo-config-save" id="btnGuardarLogoTicket" onclick="guardarLogoTicket()"><i class="fas fa-check"></i> Guardar logo</button></div>
-        </section>
-    </div>
-
     <!-- ================= FIREBASE ================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -912,8 +899,6 @@
         let tipoUsuarioActual = 'cliente';
         let fotoArchivo = null;
         let fotoModalArchivo = null;
-        let logoTicketArchivo = null;
-        const logoTicketOriginal = new URL('ICONOS/LOGO_TICKET.png', location.href).href;
 
         // Inicializar
         window.addEventListener('DOMContentLoaded', () => {
@@ -931,81 +916,11 @@
             
             // Cargar usuarios
             cargarUsuarios();
-            cargarLogoTicket();
-            document.getElementById('logoTicketFile').addEventListener('change', manejarLogoTicketSeleccionado);
-            document.getElementById('logoTicketModal').addEventListener('click', e => {
-                if (e.target.id === 'logoTicketModal') cerrarEditorLogoTicket();
-            });
-            window.addEventListener('keydown', e => {
-                if (e.key === 'Escape') cerrarEditorLogoTicket();
-            });
             
             // Configurar inputs de foto
             document.getElementById('photoInput').addEventListener('change', manejarFotoSeleccionada);
             document.getElementById('photoModalInput').addEventListener('change', manejarFotoModalSeleccionada);
         });
-
-        async function cargarLogoTicket() {
-            try {
-                const snapshot = await get(ref(db, 'configuracion/logoTicket'));
-                const url = snapshot.exists() ? (snapshot.val().url || snapshot.val()) : logoTicketOriginal;
-                document.getElementById('logoTicketPreview').src = url;
-                document.querySelector('.header .logo img').src = url;
-            } catch (error) { console.warn('No se pudo cargar el logo del ticket:', error); }
-        }
-
-        window.abrirEditorLogoTicket = async function() {
-            document.getElementById('logoTicketModal').classList.add('open');
-            document.getElementById('logoTicketModal').setAttribute('aria-hidden', 'false');
-            await cargarLogoTicket();
-        };
-
-        window.cerrarEditorLogoTicket = function() {
-            document.getElementById('logoTicketModal').classList.remove('open');
-            document.getElementById('logoTicketModal').setAttribute('aria-hidden', 'true');
-        };
-
-        function manejarLogoTicketSeleccionado(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            if (!file.type.startsWith('image/')) return mostrarMensaje('Selecciona una imagen válida.', 'error');
-            if (file.size > 10 * 1024 * 1024) return mostrarMensaje('La imagen debe pesar menos de 10 MB.', 'error');
-            logoTicketArchivo = file;
-            document.getElementById('logoTicketPreview').src = URL.createObjectURL(file);
-        }
-
-        window.guardarLogoTicket = async function() {
-            if (!logoTicketArchivo) return mostrarMensaje('Elige una imagen antes de guardar.', 'warning');
-            const button = document.getElementById('btnGuardarLogoTicket');
-            button.disabled = true; button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subiendo…';
-            try {
-                const form = new FormData();
-                form.append('file', logoTicketArchivo);
-                form.append('upload_preset', 'wjs_preset');
-                form.append('folder', 'papeleria/logo');
-                const response = await fetch('https://api.cloudinary.com/v1_1/fvgu3y66/image/upload', { method: 'POST', body: form });
-                if (!response.ok) throw new Error('No se pudo subir el logo. Verifica el preset de Cloudinary.');
-                const uploaded = await response.json();
-                await set(ref(db, 'configuracion/logoTicket'), { url: uploaded.secure_url, updatedAt: Date.now(), updatedBy: sessionStorage.getItem('nombreUsuario') || 'Admin' });
-                document.getElementById('logoTicketPreview').src = uploaded.secure_url;
-                document.querySelector('.header .logo img').src = uploaded.secure_url;
-                logoTicketArchivo = null; document.getElementById('logoTicketFile').value = '';
-                mostrarMensaje('Logo actualizado. Se verá en blanco y negro en el ticket.', 'success');
-                cerrarEditorLogoTicket();
-            } catch (error) { mostrarMensaje(error.message, 'error'); }
-            finally { button.disabled = false; button.innerHTML = '<i class="fas fa-check"></i> Guardar logo'; }
-        };
-
-        window.restablecerLogoTicket = async function() {
-            try {
-                await remove(ref(db, 'configuracion/logoTicket'));
-                document.getElementById('logoTicketPreview').src = logoTicketOriginal;
-                document.querySelector('.header .logo img').src = logoTicketOriginal;
-                logoTicketArchivo = null; document.getElementById('logoTicketFile').value = '';
-                mostrarMensaje('Se restauró el logo original.', 'success');
-                cerrarEditorLogoTicket();
-            } catch (error) { mostrarMensaje('No se pudo restaurar el logo: ' + error.message, 'error'); }
-        };
 
         // Configurar eventos
         function configurarEventListeners() {
@@ -1849,5 +1764,6 @@
         }
 
     </script>
+    <script type="module" src="js/app-branding.js"></script>
 </body>
 </html>

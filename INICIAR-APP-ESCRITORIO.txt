@@ -5,4 +5,4 @@ APP DE ESCRITORIO PAPELERÍA WJS
 3. Ejecuta: npm install
 4. Inicia con: npm start (o abre desktop-app.cmd).
 
-La aplicación abre directamente login.html. En Configuración de impresión se puede seleccionar la impresora y guardar papel/copias para tickets, reportes y currículums.
+La aplicación abre directamente el inicio de sesión publicado en GitHub Pages. Desde el menú Configuración puedes cambiar el logo del sistema, el logo del ticket y la impresora de tickets. Al imprimir, la ventana permite elegir tamaño de hoja y copias.

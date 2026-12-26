@@ -24,6 +24,12 @@
     if (window.wjsDesktop) await window.wjsDesktop.savePrintSettings(settings);
     else localStorage.setItem(key, JSON.stringify(settings));
   }
+  async function setSettings(kind, value) {
+    if (!defaults[kind]) return;
+    await load();
+    settings[kind] = { ...settings[kind], ...value };
+    await save();
+  }
   function paperOptions(kind, selected) {
     const options = kind === 'recibo'
       ? [['80mm', 'Térmico 80 mm'], ['58mm', 'Térmico 58 mm'], ['A4', 'A4'], ['Letter', 'Carta']]
@@ -78,7 +84,8 @@
     submit.innerHTML = configureOnly ? '<i class="fa-solid fa-check"></i> Guardar configuración' : '<i class="fa-solid fa-print"></i> Imprimir';
     submit.onclick = async () => {
       const value = settings[current];
-      value.printer = current === 'recibo' && window.wjsDesktop ? el.querySelector('#wjsPrintDevice').value : '';
+      if (current === 'recibo' && window.wjsDesktop) value.printer = el.querySelector('#wjsPrintDevice').value;
+      else if (current !== 'recibo') value.printer = '';
       value.paper = el.querySelector('#wjsPrintPaper').value;
       value.copies = Math.max(1, Math.min(99, Number(el.querySelector('#wjsPrintCopies').value) || 1));
       submit.disabled = true;
@@ -104,11 +111,10 @@
     button.className = 'wjs-printer-settings-button'; button.title = 'Configurar impresoras'; button.innerHTML = '<i class="fa-solid fa-print"></i><span>Impresoras</span>';
     button.onclick = () => openSettings('recibo'); document.body.appendChild(button);
   }
-  window.wjsPrinter = { print: open, openSettings };
+  window.wjsPrinter = { print: open, openSettings, setSettings };
   if (!document.getElementById('wjsPrinterStyles')) {
     const style = document.createElement('style'); style.id = 'wjsPrinterStyles'; style.textContent = `
       .wjs-print-overlay{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(17,31,51,.56);backdrop-filter:blur(5px)}.wjs-print-overlay.is-open{display:flex}.wjs-print-dialog{width:min(100%,520px);border-radius:24px;background:#fff;box-shadow:0 24px 80px #10233d40;padding:26px;color:#1d2d43;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.wjs-print-dialog header{display:flex;align-items:center;gap:14px;margin-bottom:24px}.wjs-print-dialog header h2{font-size:21px;margin:0 0 4px}.wjs-print-dialog header p{margin:0;color:#748196;font-size:13px}.wjs-print-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#eaf5ff;color:#1776ba;font-size:19px}.wjs-print-close{margin-left:auto;border:0;background:#f3f6fa;color:#66758a;border-radius:12px;width:38px;height:38px;font-size:25px;cursor:pointer}.wjs-print-field{display:flex;flex-direction:column;gap:8px;margin:14px 0;color:#35445a;font-weight:650;font-size:13px}.wjs-print-field select,.wjs-print-field input{height:46px;border:1px solid #dce4ee;border-radius:12px;background:#fff;padding:0 13px;font-size:14px;color:#26364b;outline:none}.wjs-print-field select:focus,.wjs-print-field input:focus{border-color:#398bd2;box-shadow:0 0 0 3px #398bd21c}.wjs-print-grid{display:grid;grid-template-columns:1fr 120px;gap:14px}.wjs-print-hint{padding:12px 14px;border-radius:12px;background:#f3f8fd;color:#61758b;font-size:12px}.wjs-print-dialog footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.wjs-print-dialog footer button{border:0;border-radius:12px;padding:12px 17px;font-size:14px;font-weight:700;cursor:pointer}.wjs-print-cancel{background:#f1f4f8;color:#526176}.wjs-print-submit{background:linear-gradient(135deg,#1778bb,#09a7a5);color:#fff;box-shadow:0 6px 16px #1888bc33}.wjs-print-submit:disabled{opacity:.65}.wjs-printer-settings-button{position:fixed;right:18px;bottom:18px;z-index:9990;display:flex;align-items:center;gap:9px;border:0;border-radius:16px;padding:12px 16px;background:#153e71;color:white;box-shadow:0 8px 22px #173b6530;font-weight:700;cursor:pointer}.wjs-printer-settings-button:hover{background:#087fa8}@media(max-width:480px){.wjs-print-dialog{padding:20px;border-radius:20px}.wjs-print-grid{grid-template-columns:1fr 92px}.wjs-printer-settings-button{right:12px;bottom:12px;padding:11px 13px}.wjs-printer-settings-button span{display:none}}`;
     document.head.appendChild(style);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSettingsButton, { once: true }); else addSettingsButton();
 })();
