@@ -2,8 +2,8 @@ name: Generar instalador de Papelería WJS
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,8 @@ jobs:
           cache: npm
       - name: Instalar dependencias
         run: npm ci
+      - name: Asignar versión incremental
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version
       - name: Crear y publicar instalador
         run: npm run dist:win -- --publish always
         env:

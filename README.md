@@ -6,14 +6,7 @@ La app de escritorio abre la versión publicada en GitHub Pages. Los cambios a l
 
 ## Instalador de Windows
 
-El workflow `.github/workflows/desktop-release.yml` genera y publica el instalador NSIS de 64 bits en GitHub Releases. Para publicar una actualización del shell de Electron, cambia `version` en `package.json`, crea y sube una etiqueta que coincida, por ejemplo:
-
-```powershell
-git tag v1.0.1
-git push origin v1.0.1
-```
-
-Las instalaciones existentes revisan GitHub Releases al abrirse y descargan la actualización del shell. La app se actualiza al cerrarla y abrirla otra vez.
+El workflow `.github/workflows/desktop-release.yml` genera y publica una nueva versión del instalador NSIS de 64 bits en GitHub Releases cada vez que se suben cambios a `main`. Las instalaciones existentes consultan Releases al abrirse y descargan las actualizaciones del shell de Electron; el cambio se aplica al cerrar y abrir la app otra vez. Los cambios de la web también llegan por GitHub Pages sin reinstalar.
 
 ## Ejecutar y construir localmente
 
