@@ -30,7 +30,17 @@ jobs:
           $version = node -p "require('./package.json').version"
           git tag "v$version"
           git push origin "v$version"
-      - name: Crear y publicar instalador
-        run: npm run dist:win -- --publish always
+      - name: Compilar instalador
+        run: npm run dist:win -- --publish never
+      - name: Adjuntar instalador al Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          files: |
+            dist/Papeleria-WJS-Setup-*.exe
+            dist/Papeleria-WJS-Setup-*.exe.blockmap
+            dist/latest.yml
+          fail_on_unmatched_files: true
+          token: ${{ github.token }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
