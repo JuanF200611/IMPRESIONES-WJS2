@@ -1,0 +1,39 @@
+body:has(.login-container) {
+  --login-ink: #17243b;
+  --login-muted: #718096;
+  min-height: 100svh;
+  padding: clamp(12px,3vw,32px);
+  background: radial-gradient(ellipse at 12% 8%,#d9eeff 0,transparent 34%),radial-gradient(ellipse at 92% 94%,#d9f7f5 0,transparent 30%),#f1f5fa;
+}
+.login-container { width: min(100%,980px); min-height: 560px; border: 1px solid #e0e8f1; border-radius: 22px; box-shadow: 0 24px 70px rgba(23,48,79,.16); }
+.login-form.hidden,.register-form.hidden { display: none !important; }
+.login-form,.register-form { display: flex; flex-direction: column; justify-content: center; padding: clamp(25px,5vw,58px); text-align: left; }
+.login-form h2,.register-form h2 { margin: 0 0 8px; color: var(--login-ink); font-size: clamp(24px,3vw,30px); letter-spacing: -.5px; }
+.login-form > p,.register-form > p { margin: 0 0 23px; color: var(--login-muted); font-size: 13px; line-height: 1.5; }
+.login-form .logo { display: block; width: min(155px,48%); max-height: 85px; object-fit: contain; object-position: left center; margin: 0 0 25px; }
+.login-form input,.register-form input { width: 100%; min-height: 47px; margin-bottom: 12px; padding: 12px 14px; color: #25364e; border: 1px solid #d9e2ed; border-radius: 11px; background: #fbfcfe; font-size: 14px; }
+.login-form input:focus,.register-form input:focus { border-color: #4285d4; background: #fff; box-shadow: 0 0 0 3px rgba(66,133,212,.13); }
+.login-form button,.register-form button { width: 100%; min-height: 46px; margin-top: 4px; border-radius: 11px; background: linear-gradient(120deg,#1557a5,#087f9d); font-size: 14px; font-weight: 700; box-shadow: 0 7px 16px rgba(21,87,165,.18); }
+.login-form button:hover,.register-form button:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(21,87,165,.24); }
+.login-form .switch,.register-form .switch { align-self: flex-start; margin-top: 17px; color: #2567ad; font-size: 12px; font-weight: 650; }
+.login-banner { position: relative; overflow: hidden; width: 46%; padding: clamp(30px,5vw,58px); background: linear-gradient(145deg,#10345f,#1766a5 63%,#0c9ab0); }
+.login-banner::before,.login-banner::after { content: ""; position: absolute; right: -95px; top: -95px; width: 320px; height: 320px; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; box-shadow: 0 0 0 34px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025); }
+.login-banner::after { right: auto; top: auto; bottom: -230px; left: -170px; width: 390px; height: 390px; }
+.login-banner h1 { position: relative; z-index: 1; margin: 0 0 11px; color: white; font-size: clamp(27px,3.5vw,40px); line-height: 1.1; letter-spacing: -1px; }
+.login-banner h1::after { content: "Tu espacio para imprimir, crear y gestionar."; display: block; max-width: 300px; margin-top: 14px; color: rgba(255,255,255,.76); font-size: 14px; font-weight: 400; line-height: 1.55; letter-spacing: 0; }
+.register-form { max-height: 90vh; overflow-y: auto; }
+.modal { padding: 15px; }
+.modal-content { width: min(100%,390px); padding: 25px; border: 1px solid #e0e8f1; border-radius: 17px; box-shadow: 0 24px 65px rgba(15,38,68,.25); }
+.modal-content h2 { color: #173b63; font-size: 21px; }
+.modal-content p { color: #62748a; font-size: 13px; overflow-wrap: anywhere; }
+.modal-content button { min-height: 43px; border-radius: 10px; background: linear-gradient(120deg,#1557a5,#087f9d); }
+@media(max-width:768px) {
+  body:has(.login-container) { align-items: flex-start; padding: 12px; }
+  .login-container { width: min(100%,520px); min-height: 0; margin: auto; flex-direction: column; }
+  .login-form,.register-form { width: 100%; padding: 26px clamp(20px,7vw,34px); }
+  .login-form .logo { width: 132px; max-height: 70px; margin-bottom: 18px; }
+  .login-banner { width: 100%; min-height: 145px; padding: 25px clamp(20px,7vw,34px); }
+  .login-banner h1 { font-size: 25px; }
+  .login-banner h1::after { max-width: 330px; margin-top: 7px; font-size: 12px; }
+}
+@media(max-width:360px) { .login-form,.register-form { padding: 22px 17px; } .login-banner { padding: 22px 17px; } }

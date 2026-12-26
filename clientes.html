@@ -884,7 +884,7 @@
             100% { transform: rotate(360deg); }
         }
 
-        /* ========== RESPONSIVE - VERSIÓN CORREGIDA ========== */
+        /* ========== RESPONSIVE ========== */
         @media (max-width: 1024px) {
             .productos-grid {
                 grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -1022,25 +1022,12 @@
                 height: 180px;
             }
             
-            .welcome-cards {
-                grid-template-columns: 1fr;
-            }
-            
             .modal {
                 padding: 10px;
             }
             
             .modal-content {
                 padding: 20px;
-            }
-            
-            .ubicacion-opciones {
-                grid-template-columns: 1fr;
-            }
-            
-            .estado-badge {
-                min-width: 90px;
-                font-size: 10px;
             }
         }
 
@@ -1084,7 +1071,49 @@
             align-items: center;
             gap: 5px;
         }
+
+        .welcome-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .welcome-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .welcome-card i {
+            font-size: 40px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
     </style>
+    <link rel="stylesheet" href="css/wjs-polish.css">
+    <link rel="stylesheet" href="css/cliente-modern.css">
 </head>
 <body>
 
@@ -1094,25 +1123,29 @@
 <div class="dashboard">
     <!-- SIDEBAR CLIENTE -->
     <aside class="sidebar" id="sidebar">
+        <a class="client-brand" href="#" onclick="cargarSeccion('inicio'); return false;" aria-label="Ir al inicio del portal">
+            <img src="ICONOS/LOGO.JPG" alt="Papelería WJS">
+            <span><strong>PAPELERÍA WJS</strong><small>PORTAL DE CLIENTES</small></span>
+        </a>
         <div class="user-box">
             <div class="avatar">
-                <img src="ICONOS/user.png" alt="Cliente">
+                <img src="ICONOS/user-default.svg" id="avatarCliente" alt="Foto del cliente">
             </div>
             <h3 id="nombreCliente">Cargando...</h3>
             <span id="usuarioCliente">Cargando...</span>
         </div>
 
         <nav class="menu">
-            <a onclick="cargarSeccion('inicio')">
+            <a data-section="inicio" onclick="cargarSeccion('inicio')">
                 <i class="fa-solid fa-house"></i> Inicio
             </a>
-            <a onclick="cargarSeccion('comprar')">
+            <a data-section="comprar" onclick="cargarSeccion('comprar')">
                 <i class="fa-solid fa-shopping-cart"></i> Comprar Productos
             </a>
-            <a onclick="cargarSeccion('misCompras')">
+            <a data-section="misCompras" onclick="cargarSeccion('misCompras')">
                 <i class="fa-solid fa-clipboard-list"></i> Mis Compras
             </a>
-            <a onclick="cargarSeccion('estadoPedido')" id="menuEstadoPedido">
+            <a data-section="estadoPedido" onclick="cargarSeccion('estadoPedido')" id="menuEstadoPedido">
                 <i class="fa-solid fa-truck"></i> Estado de Pedido
                 <span id="badgeNovedadPedidos" class="badge-novedad" style="display: none;">Nuevo</span>
             </a>
@@ -1142,7 +1175,6 @@
         </header>
 
         <section class="content" id="content">
-            <!-- Contenido dinámico se carga aquí -->
             <div style="text-align: center; padding: 50px;">
                 <div class="loading" style="width: 50px; height: 50px; margin: 0 auto;"></div>
                 <p style="margin-top: 20px; color: #666;">Cargando...</p>
@@ -1151,15 +1183,28 @@
     </main>
 </div>
 
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Menú principal móvil">
+    <button type="button" data-mobile-section="inicio" onclick="cargarSeccion('inicio')">
+        <i class="fa-solid fa-house"></i><span>Inicio</span>
+    </button>
+    <button type="button" data-mobile-section="comprar" onclick="cargarSeccion('comprar')">
+        <i class="fa-solid fa-bag-shopping"></i><span>Comprar</span>
+    </button>
+    <button type="button" data-mobile-section="misCompras" onclick="cargarSeccion('misCompras')">
+        <i class="fa-solid fa-receipt"></i><span>Mis compras</span>
+    </button>
+    <button type="button" data-mobile-section="estadoPedido" onclick="cargarSeccion('estadoPedido')">
+        <i class="fa-solid fa-truck-fast"></i><span>Pedidos</span>
+    </button>
+</nav>
+
 <!-- Sidebar del carrito -->
 <div class="carrito-sidebar" id="carritoSidebar">
     <div class="carrito-header">
         <h3><i class="fa-solid fa-cart-shopping"></i> Mi Carrito</h3>
         <button class="close-carrito" onclick="toggleCarrito()">×</button>
     </div>
-    <div id="carrito-items">
-        <!-- Items del carrito se cargan aquí -->
-    </div>
+    <div id="carrito-items"></div>
     <div class="carrito-total">
         <span>Total:</span>
         <span>RD$ <span id="total-precio">0.00</span></span>
@@ -1191,7 +1236,6 @@
                 <p style="margin-top: 8px; color: #666; font-size: 13px;">Envíe el comprobante por WhatsApp</p>
             </div>
             
-            <!-- Información bancaria -->
             <div class="info-bancaria" id="infoBancaria" style="display: none;">
                 <h4 style="margin: 20px 0 10px;">Información Bancaria</h4>
                 <div class="cuenta-bancaria" style="background: #f8f9fa; padding: 15px; border-radius: 12px; margin-bottom: 10px;">
@@ -1214,7 +1258,6 @@
                 </a>
             </div>
             
-            <!-- Información para efectivo -->
             <div class="info-bancaria" id="infoEfectivo" style="display: none;">
                 <h4 style="margin: 20px 0 10px;">Pago en Efectivo</h4>
                 <div style="background: #f8f9fa; padding: 15px; border-radius: 12px;">
@@ -1255,12 +1298,12 @@ import {
 
 // Configuración de Firebase
 const firebaseConfig = {
-    apiKey: "AIzaSyB3xTYP7wKgvFvySX8ZkHqm0Tly8y4LcM4",
-    authDomain: "imprecioneswjs.firebaseapp.com",
-    databaseURL: "https://imprecioneswjs-default-rtdb.firebaseio.com",
-    projectId: "imprecioneswjs",
-    storageBucket: "imprecioneswjs.appspot.com",
-    appId: "1:923402098800:web:ef57d1e1bf1fdd758a3cb5"
+    apiKey: "AIzaSyC9-5mcCjKBKqxoofErdVZvxu9EotmyBjQ",
+    authDomain: "papeleriawjs-500ef.firebaseapp.com",
+    databaseURL: "https://papeleriawjs-500ef-default-rtdb.firebaseio.com",
+    projectId: "papeleriawjs-500ef",
+    storageBucket: "papeleriawjs-500ef.firebasestorage.app",
+    appId: "1:928945093419:web:7ec6866851f853bca1a36e"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -1274,7 +1317,7 @@ let metodoPagoSeleccionado = null;
 let pedidoActual = null;
 let pedidosEnTiempoReal = {};
 let notificacionesActivas = [];
-let historialCompras = []; // Almacena el historial de los últimos 30 días
+let historialCompras = [];
 
 // ================= INICIALIZACIÓN =================
 document.addEventListener('DOMContentLoaded', () => {
@@ -1284,54 +1327,53 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function inicializarApp() {
     try {
-        cargarDatosCliente();
+        await cargarDatosCliente();
         configurarEventListeners();
         await cargarProductos();
         cargarSeccion('inicio');
         actualizarCarrito();
         iniciarEscuchaPedidos();
-        limpiarHistorialViejo(); // Limpiar pedidos de más de 30 días
+        limpiarHistorialViejo();
         console.log('App cliente inicializada correctamente');
     } catch (error) {
-        console.error('Error al inicializar app:', error);
+        console.error('Error:', error);
         mostrarNotificacion('Error', 'Error al inicializar: ' + error.message, 'error');
     }
 }
 
-// ================= FUNCIONES DEL USUARIO =================
-function cargarDatosCliente() {
-    try {
-        const usuarioId = sessionStorage.getItem('usuarioActual');
-        const nombre = sessionStorage.getItem('nombreUsuario') || 'Cliente';
-        
-        usuarioCliente = {
-            id: usuarioId,
-            nombre: nombre,
-            usuario: usuarioId
-        };
-        
-        document.getElementById('nombreCliente').textContent = nombre;
-        document.getElementById('usuarioCliente').textContent = `ID: ${usuarioId?.substring(0, 8) || 'N/A'}`;
-        
-        if (!usuarioId) {
-            window.location.href = 'index.html';
-        }
-    } catch (error) {
-        console.error('Error cargando datos del cliente:', error);
-        window.location.href = 'index.html';
+async function cargarDatosCliente() {
+    const usuarioId = sessionStorage.getItem('usuarioActual');
+    if (!usuarioId) {
+        window.location.href = 'login.html';
+        return;
     }
+    const nombreSesion = sessionStorage.getItem('nombreUsuario') || 'Cliente';
+    let datos = {};
+    try {
+        const snapshot = await get(ref(db, 'usuarios/clientes/' + usuarioId));
+        if (snapshot.exists()) datos = snapshot.val() || {};
+    } catch (error) {
+        console.warn('No se pudieron cargar todos los datos del perfil:', error);
+    }
+    const nombre = [datos.nombre || nombreSesion, datos.apellido].filter(Boolean).join(' ');
+    usuarioCliente = { ...datos, id: usuarioId, usuario: datos.usuario || usuarioId, nombre };
+    document.getElementById('nombreCliente').textContent = nombre;
+    document.getElementById('usuarioCliente').textContent = 'Usuario: ' + (datos.usuario || usuarioId);
+    const avatar = document.getElementById('avatarCliente');
+    avatar.src = datos.fotoUrl || 'ICONOS/user-default.svg';
+    avatar.onerror = () => {
+        avatar.onerror = null;
+        avatar.src = 'ICONOS/user-default.svg';
+    };
 }
 
-// ================= FUNCIONES DE MENÚ Y RESPONSIVE =================
 function toggleMenu() {
     const sidebar = document.getElementById("sidebar");
     sidebar.classList.toggle("active");
-    
     const overlay = document.getElementById('carritoOverlay');
     if (sidebar.classList.contains('active')) {
         overlay.classList.add('active');
     } else {
-        // Verificar que no haya otros paneles abiertos
         const carrito = document.getElementById('carritoSidebar');
         if (!carrito.classList.contains('active')) {
             overlay.classList.remove('active');
@@ -1340,15 +1382,13 @@ function toggleMenu() {
 }
 
 function toggleCarrito() {
-    const carrito = document.getElementById("carritoSidebar");
-    carrito.classList.toggle("active");
-    
+    const carritoElem = document.getElementById("carritoSidebar");
+    carritoElem.classList.toggle("active");
     const overlay = document.getElementById('carritoOverlay');
-    if (carrito.classList.contains('active')) {
+    if (carritoElem.classList.contains('active')) {
         overlay.classList.add('active');
         actualizarCarrito();
     } else {
-        // Verificar que no haya otros paneles abiertos
         const sidebar = document.getElementById('sidebar');
         if (!sidebar.classList.contains('active')) {
             overlay.classList.remove('active');
@@ -1358,11 +1398,10 @@ function toggleCarrito() {
 
 function cerrarTodosPaneles() {
     const sidebar = document.getElementById('sidebar');
-    const carrito = document.getElementById('carritoSidebar');
+    const carritoElem = document.getElementById('carritoSidebar');
     const overlay = document.getElementById('carritoOverlay');
-    
     sidebar.classList.remove('active');
-    carrito.classList.remove('active');
+    carritoElem.classList.remove('active');
     overlay.classList.remove('active');
 }
 
@@ -1375,7 +1414,7 @@ function salir() {
     }
 }
 
-// ================= FUNCIONES DE PRODUCTOS =================
+// ================= FUNCIONES DE PRODUCTOS CON IMÁGENES =================
 async function cargarProductos() {
     try {
         console.log('Cargando productos...');
@@ -1392,14 +1431,15 @@ async function cargarProductos() {
                         ...producto,
                         firebaseKey: key,
                         precioVenta: producto.precioVenta || producto.precio || 0,
-                        id: producto.id || key
+                        id: producto.id || key,
+                        imagenUrl: producto.imagenUrl || null
                     });
                 }
             }
             console.log(`Productos cargados: ${productosDisponibles.length}`);
         }
     } catch (error) {
-        console.error('Error cargando productos:', error);
+        console.error('Error:', error);
         mostrarNotificacion('Error', 'Error cargando productos', 'error');
     }
 }
@@ -1421,15 +1461,11 @@ function renderProductos() {
     
     let html = '';
     productosDisponibles.forEach(producto => {
-        let imagenSrc = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMTIiIGZpbGw9IiM3ZjAwZmYiLz48cGF0aCBkPSJNMzAgNDBMNTAgNjBMNzAgNDAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPg==';
+        // 🔥 IMAGEN DESDE FIREBASE STORAGE
+        let imagenSrc = 'https://via.placeholder.com/200x200?text=Producto';
         
-        try {
-            const imagenes = JSON.parse(localStorage.getItem('imagenesProductos') || '{}');
-            if (imagenes[producto.id]) {
-                imagenSrc = imagenes[producto.id];
-            }
-        } catch (e) {
-            console.log('Error cargando imagen:', e);
+        if (producto.imagenUrl && producto.imagenUrl.trim() !== '') {
+            imagenSrc = producto.imagenUrl;
         }
         
         const stockClass = producto.stock <= 5 ? 'stock-bajo' : 
@@ -1439,13 +1475,103 @@ function renderProductos() {
         
         html += `
             <div class="producto-card" onclick="seleccionarProducto('${producto.firebaseKey}')">
-                <img src="${imagenSrc}" alt="${producto.nombre}" class="producto-img" loading="lazy">
+                <img src="${imagenSrc}" alt="${producto.nombre}" class="producto-img" loading="lazy" 
+                     onerror="this.src='https://via.placeholder.com/200x200?text=${encodeURIComponent(producto.nombre.substring(0, 10))}'">
                 <div class="producto-info">
                     <h4>${producto.nombre}</h4>
                     <p style="color: #666; font-size: 13px; margin: 5px 0;">${producto.categoria || 'Sin categoría'}</p>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
                         <span class="producto-precio">RD$ ${producto.precioVenta.toFixed(2)}</span>
                         <span class="stock-badge ${stockClass}">${stockTexto}</span>
+                    </div>
+                    <button class="btn-comprar" onclick="event.stopPropagation(); agregarAlCarrito('${producto.firebaseKey}')">
+                        <i class="fa-solid fa-cart-plus"></i> Agregar
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function renderProductosFiltrados(productosFiltrados) {
+    const container = document.getElementById('productosContainer');
+    if (!container) return;
+    
+    if (productosFiltrados.length === 0) {
+        container.innerHTML = `
+            <div style="text-align: center; padding: 60px; grid-column: 1 / -1;">
+                <i class="fa-solid fa-search" style="font-size: 70px; color: #ccc;"></i>
+                <h3 style="margin: 20px 0; color: #666;">No se encontraron productos</h3>
+                <p style="color: #999;">Intenta con otros términos de búsqueda</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    productosFiltrados.forEach(producto => {
+        let imagenSrc = 'https://via.placeholder.com/200x200?text=Producto';
+        
+        if (producto.imagenUrl && producto.imagenUrl.trim() !== '') {
+            imagenSrc = producto.imagenUrl;
+        }
+        
+        const stockClass = producto.stock <= 5 ? 'stock-bajo' : 
+                         producto.stock <= 10 ? 'stock-medio' : 'stock-alto';
+        const stockTexto = producto.stock <= 5 ? 'Bajo' : 
+                         producto.stock <= 10 ? 'Medio' : 'Alto';
+        
+        html += `
+            <div class="producto-card" onclick="seleccionarProducto('${producto.firebaseKey}')">
+                <img src="${imagenSrc}" alt="${producto.nombre}" class="producto-img" loading="lazy"
+                     onerror="this.src='https://via.placeholder.com/200x200?text=${encodeURIComponent(producto.nombre.substring(0, 10))}'">
+                <div class="producto-info">
+                    <h4>${producto.nombre}</h4>
+                    <p style="color: #666; font-size: 13px; margin: 5px 0;">${producto.categoria || 'Sin categoría'}</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="producto-precio">RD$ ${producto.precioVenta.toFixed(2)}</span>
+                        <span class="stock-badge ${stockClass}">${stockTexto}</span>
+                    </div>
+                    <button class="btn-comprar" onclick="event.stopPropagation(); agregarAlCarrito('${producto.firebaseKey}')">
+                        <i class="fa-solid fa-cart-plus"></i> Agregar
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function cargarProductosDestacados() {
+    const container = document.getElementById('productosInicio');
+    if (!container) return;
+    
+    const productosDestacados = productosDisponibles.slice(0, Math.min(4, productosDisponibles.length));
+    
+    if (productosDestacados.length === 0) {
+        container.innerHTML = '<p style="text-align: center; padding: 20px;">No hay productos disponibles</p>';
+        return;
+    }
+    
+    let html = '';
+    productosDestacados.forEach(producto => {
+        let imagenSrc = 'https://via.placeholder.com/200x200?text=Producto';
+        
+        if (producto.imagenUrl && producto.imagenUrl.trim() !== '') {
+            imagenSrc = producto.imagenUrl;
+        }
+        
+        html += `
+            <div class="producto-card" onclick="seleccionarProducto('${producto.firebaseKey}')">
+                <img src="${imagenSrc}" alt="${producto.nombre}" class="producto-img" loading="lazy"
+                     onerror="this.src='https://via.placeholder.com/200x200?text=Producto'">
+                <div class="producto-info">
+                    <h4>${producto.nombre.substring(0, 30)}${producto.nombre.length > 30 ? '...' : ''}</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <span class="producto-precio">RD$ ${producto.precioVenta.toFixed(2)}</span>
                     </div>
                     <button class="btn-comprar" onclick="event.stopPropagation(); agregarAlCarrito('${producto.firebaseKey}')">
                         <i class="fa-solid fa-cart-plus"></i> Agregar
@@ -1501,6 +1627,7 @@ function agregarAlCarrito(productoKey, cantidad = 1) {
             firebaseKey: productoKey,
             id: producto.id || producto.firebaseKey,
             nombre: producto.nombre,
+            imagenUrl: producto.imagenUrl || '',
             precio: producto.precioVenta,
             cantidad: cantidad,
             subtotal: cantidad * producto.precioVenta,
@@ -1512,7 +1639,6 @@ function agregarAlCarrito(productoKey, cantidad = 1) {
     actualizarCarrito();
 }
 
-// ================= FUNCIONES DEL CARRITO =================
 function actualizarCarrito() {
     const count = carrito.reduce((sum, item) => sum + item.cantidad, 0);
     document.getElementById('carrito-count').textContent = count;
@@ -1522,10 +1648,11 @@ function actualizarCarrito() {
     
     if (carrito.length === 0) {
         itemsContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px 20px;">
-                <i class="fa-solid fa-cart-shopping" style="font-size: 60px; color: #ddd;"></i>
-                <p style="margin: 20px 0; color: #666;">Tu carrito está vacío</p>
-                <button class="btn-primary" style="padding: 12px 24px;" onclick="cargarSeccion('comprar'); toggleCarrito();">
+            <div class="cart-empty">
+                <span class="cart-empty-icon"><i class="fa-solid fa-basket-shopping"></i></span>
+                <h4>Tu carrito está vacío</h4>
+                <p>Explora los artículos disponibles y agrega lo que necesites.</p>
+                <button class="cart-empty-button" onclick="cargarSeccion('comprar'); toggleCarrito();">
                     <i class="fa-solid fa-shop"></i> Ir a Comprar
                 </button>
             </div>
@@ -1538,29 +1665,30 @@ function actualizarCarrito() {
     itemsContainer.innerHTML = carrito.map((item, index) => {
         const subtotal = item.precio * item.cantidad;
         total += subtotal;
+        const producto = productosDisponibles.find(p => p.firebaseKey === item.firebaseKey);
+        const imagen = item.imagenUrl || producto?.imagenUrl || 'ICONOS/user-default.svg';
         
         return `
-            <div class="carrito-item" style="display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee;">
-                <div style="flex: 1;">
-                    <h4 style="margin-bottom: 8px; font-size: 15px;">${item.nombre}</h4>
-                    <p style="color: #666; font-size: 13px;">RD$ ${item.precio.toFixed(2)} c/u</p>
-                    <div style="display: flex; align-items: center; gap: 12px; margin-top: 10px;">
-                        <button onclick="modificarCantidad(${index}, -1)" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #ddd; background: white; cursor: pointer;" ${item.cantidad <= 1 ? 'disabled' : ''}>
+            <article class="carrito-item">
+                <img class="cart-item-image" src="${imagen}" alt="${item.nombre}" onerror="this.onerror=null;this.src='ICONOS/user-default.svg'">
+                <div class="cart-item-main">
+                    <h4>${item.nombre}</h4>
+                    <p class="cart-item-unit">RD$ ${item.precio.toFixed(2)} <span>por unidad</span></p>
+                    <div class="cart-item-controls">
+                        <button class="cart-qty-button" aria-label="Restar una unidad de ${item.nombre}" onclick="modificarCantidad(${index}, -1)" ${item.cantidad <= 1 ? 'disabled' : ''}>
                             <i class="fa-solid fa-minus"></i>
                         </button>
-                        <span style="font-weight: bold; min-width: 30px; text-align: center;">${item.cantidad}</span>
-                        <button onclick="modificarCantidad(${index}, 1)" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #ddd; background: white; cursor: pointer;">
+                        <span class="cart-qty-value">${item.cantidad}</span>
+                        <button class="cart-qty-button" aria-label="Agregar una unidad de ${item.nombre}" onclick="modificarCantidad(${index}, 1)">
                             <i class="fa-solid fa-plus"></i>
                         </button>
-                        <button onclick="eliminarDelCarrito(${index})" style="margin-left: 10px; color: #e74c3c; background: none; border: none; cursor: pointer;">
+                        <button class="cart-remove-button" aria-label="Quitar ${item.nombre} del carrito" onclick="eliminarDelCarrito(${index})">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
                 </div>
-                <div style="font-weight: bold; color: #2c3e50; font-size: 16px;">
-                    RD$ ${subtotal.toFixed(2)}
-                </div>
-            </div>
+                <strong class="cart-item-subtotal">RD$ ${subtotal.toFixed(2)}</strong>
+            </article>
         `;
     }).join('');
     
@@ -1609,6 +1737,26 @@ function eliminarDelCarrito(index) {
     }
 }
 
+function buscarProductos() {
+    const busqueda = document.getElementById('buscarProducto').value.toLowerCase();
+    const categoria = document.getElementById('categoriaFiltro').value;
+    
+    let productosFiltrados = productosDisponibles;
+    
+    if (busqueda) {
+        productosFiltrados = productosFiltrados.filter(p => 
+            (p.nombre && p.nombre.toLowerCase().includes(busqueda)) || 
+            (p.id && p.id.toLowerCase().includes(busqueda))
+        );
+    }
+    
+    if (categoria) {
+        productosFiltrados = productosFiltrados.filter(p => p.categoria === categoria);
+    }
+    
+    renderProductosFiltrados(productosFiltrados);
+}
+
 // ================= FUNCIONES DE PAGO =================
 function mostrarModalPago() {
     if (carrito.length === 0) {
@@ -1625,7 +1773,7 @@ function mostrarModalPago() {
     });
     
     document.getElementById('modalPago').classList.remove('hidden');
-    toggleCarrito(); // Cerrar carrito
+    toggleCarrito();
 }
 
 function seleccionarMetodoPago(metodo) {
@@ -1667,17 +1815,15 @@ async function confirmarPago() {
     try {
         const pedidoId = `PED-${Date.now().toString(36).toUpperCase()}-${usuarioCliente.id?.substring(0, 4) || 'XXXX'}`;
         const total = carrito.reduce((sum, item) => sum + item.subtotal, 0);
-        
         const estadoPago = metodoPagoSeleccionado === 'efectivo' ? 'pendiente_pago' : 'validacion_transferencia';
-        
         const fechaExpiracion = new Date();
-        fechaExpiracion.setDate(fechaExpiracion.getDate() + 30); // 30 días de historial
+        fechaExpiracion.setDate(fechaExpiracion.getDate() + 30);
         
         const pedidoData = {
             id: pedidoId,
             fecha: new Date().toISOString(),
             fechaHora: new Date().toLocaleString('es-DO'),
-            fechaExpiracion: fechaExpiracion.toISOString(), // Para limpiar después de 30 días
+            fechaExpiracion: fechaExpiracion.toISOString(),
             cliente: {
                 id: usuarioCliente.id || 'sin-id',
                 nombre: usuarioCliente.nombre || 'Cliente',
@@ -1720,7 +1866,7 @@ async function confirmarPago() {
         mostrarNotificacion('Pedido Creado', `Tu pedido ${pedidoId.substring(0, 8)} ha sido registrado`, 'success');
         
     } catch (error) {
-        console.error('Error creando pedido:', error);
+        console.error('Error:', error);
         mostrarNotificacion('Error', 'Error al crear pedido: ' + error.message, 'error');
     }
 }
@@ -1772,7 +1918,7 @@ function mostrarModalConfirmacion(pedidoData) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-primary" onclick="document.getElementById('modalConfirmacionPedido').classList.add('hidden'); cargarSeccion('estadoPedido')" style="width: 100%; padding: 14px;">
+                    <button class="btn-primary" onclick="document.getElementById('modalConfirmacionPedido').classList.add('hidden'); cargarSeccion('estadoPedido')" style="width: 100%; padding: 14px;">
                         <i class="fa-solid fa-check"></i> Ver Estado del Pedido
                     </button>
                 </div>
@@ -1795,7 +1941,7 @@ function cerrarModalPago() {
 function iniciarEscuchaPedidos() {
     if (!usuarioCliente || !usuarioCliente.id) return;
     
-    console.log('Iniciando escucha en tiempo real de pedidos...');
+    console.log('Iniciando escucha en tiempo real...');
     const pedidosRef = ref(db, 'pedidosPendientes');
     
     onValue(pedidosRef, (snapshot) => {
@@ -1808,16 +1954,14 @@ function iniciarEscuchaPedidos() {
         
         const pedidosData = snapshot.val();
         const nuevosPedidos = {};
-        const ahora = new Date();
         const fechaLimite = new Date();
-        fechaLimite.setDate(fechaLimite.getDate() - 30); // Solo últimos 30 días
+        fechaLimite.setDate(fechaLimite.getDate() - 30);
         
         historialCompras = [];
         
         for (const key in pedidosData) {
             const pedido = pedidosData[key];
             if (pedido.cliente && pedido.cliente.id === usuarioCliente.id) {
-                // Verificar si el pedido tiene menos de 30 días
                 const fechaPedido = new Date(pedido.fecha);
                 if (fechaPedido >= fechaLimite) {
                     const pedidoFormateado = {
@@ -1832,10 +1976,8 @@ function iniciarEscuchaPedidos() {
                         }) : 'Fecha no disponible'
                     };
                     
-                    // Guardar en historial (todos los pedidos de los últimos 30 días)
                     historialCompras.push(pedidoFormateado);
                     
-                    // Solo pedidos activos (no entregados) para seguimiento en tiempo real
                     if (pedido.estado !== 'entregado' && pedido.estado !== 'completado') {
                         nuevosPedidos[key] = pedidoFormateado;
                         
@@ -1846,13 +1988,6 @@ function iniciarEscuchaPedidos() {
                             }
                             if (!pedidoAnterior.pagado && pedido.pagado) {
                                 mostrarNotificacionPagoValidado(pedidoFormateado);
-                            }
-                            // Mostrar comentario si existe
-                            if (pedido.comentarioEstado && pedido.comentarioEstado !== pedidoAnterior.comentarioEstado) {
-                                mostrarNotificacion('Comentario en tu pedido', 
-                                    `Pedido #${pedido.id.substring(0, 8)}: ${pedido.comentarioEstado}`, 
-                                    'info', 
-                                    pedidoFormateado);
                             }
                         }
                     }
@@ -1865,12 +2000,11 @@ function iniciarEscuchaPedidos() {
         actualizarContadorNotificaciones();
         
     }, (error) => {
-        console.error('Error en escucha de pedidos:', error);
+        console.error('Error:', error);
     });
 }
 
 function limpiarHistorialViejo() {
-    // Esta función se ejecuta al iniciar y elimina pedidos viejos de Firebase
     if (!usuarioCliente || !usuarioCliente.id) return;
     
     const pedidosRef = ref(db, 'pedidosPendientes');
@@ -1887,7 +2021,6 @@ function limpiarHistorialViejo() {
             if (pedido.cliente && pedido.cliente.id === usuarioCliente.id) {
                 const fechaPedido = new Date(pedido.fecha);
                 if (fechaPedido < fechaLimite && (pedido.estado === 'entregado' || pedido.estado === 'completado')) {
-                    // Mover a historial o eliminar
                     updates[`pedidosPendientes/${key}`] = null;
                 }
             }
@@ -1907,10 +2040,10 @@ function mostrarNotificacionCambioEstado(pedido) {
     let ubicacionTexto = '';
     if (pedido.estado === 'disponible' && pedido.ubicacion) {
         const ubicaciones = {
-            '🏢 Impresiones WJS': '🏢 Impresiones WJS',
-            '🏠 Casa de Kiko': '🏠 Casa de Kiko',
-            '🏪 La Banca KIKO': '🏪 La Banca',
-            '🚚 Para despacho': '🚚 Para despacho'
+            'Impresiones WJS': '🏢 Impresiones WJS',
+            'Casa de Kiko': '🏠 Casa de Kiko',
+            'La Banca KIKO': '🏪 La Banca',
+            'Para despacho': '🚚 Para despacho'
         };
         ubicacionTexto = ` - Disponible en: ${ubicaciones[pedido.ubicacion] || pedido.ubicacion}`;
     }
@@ -1960,11 +2093,508 @@ function actualizarVistasPedidos() {
     cargarResumenPedidosActivos();
 }
 
-// ================= FUNCIONES DE SECCIONES =================
+function cargarResumenPedidosActivos() {
+    const container = document.getElementById('pedidosActivosResumen');
+    if (!container) return;
+    
+    const pedidosActivos = Object.values(pedidosEnTiempoReal).filter(p => 
+        p.estado !== 'entregado' && p.estado !== 'completado'
+    );
+    
+    if (pedidosActivos.length === 0) {
+        container.innerHTML = `
+            <div style="background: #f8f9fa; padding: 30px; border-radius: 16px; text-align: center;">
+                <i class="fa-solid fa-box-open" style="font-size: 50px; color: #ccc;"></i>
+                <p style="margin-top: 15px; color: #666;">No tienes pedidos activos</p>
+                <button class="btn-primary" style="margin-top: 20px; padding: 12px 30px;" onclick="cargarSeccion('comprar')">
+                    <i class="fa-solid fa-cart-plus"></i> Hacer un Pedido
+                </button>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    pedidosActivos.slice(0, 3).forEach(pedido => {
+        const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
+        const estadoTexto = getEstadoTexto(pedido.estado);
+        const estadoClase = getEstadoClase(pedido.estado);
+        
+        let ubicacionTexto = '';
+        if (pedido.estado === 'disponible' && pedido.ubicacion) {
+            const ubicaciones = {
+                'Impresiones WJS': '🏢 Impresiones WJS',
+                'Casa de Kiko': '🏠 Casa de Kiko',
+                'La Banca KIKO': '🏪 La Banca',
+                'Para despacho': '🚚 Para despacho'
+            };
+            ubicacionTexto = `<p style="margin-top: 5px; color: #27ae60;"><i class="fa-solid fa-location-dot"></i> ${ubicaciones[pedido.ubicacion] || pedido.ubicacion}</p>`;
+        }
+        
+        html += `
+            <div style="background: white; border: 1px solid #eee; border-radius: 16px; padding: 20px; margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <strong style="font-size: 16px;">Pedido #${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</strong>
+                        <span class="estado-badge ${estadoClase}" style="margin-left: 10px;">${estadoTexto}</span>
+                        ${ubicacionTexto}
+                        <p style="margin-top: 8px; color: #666;">RD$ ${total.toFixed(2)} - ${new Date(pedido.fecha).toLocaleDateString()}</p>
+                    </div>
+                    <button class="btn-primary" onclick="cargarSeccion('estadoPedido')" style="padding: 10px 20px;">
+                        <i class="fa-solid fa-eye"></i> Seguir
+                    </button>
+                </div>
+                ${pedido.comentarioEstado ? `
+                    <div class="comentario-pedido" style="margin-top: 15px;">
+                        <i class="fa-solid fa-comment"></i> ${pedido.comentarioEstado}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    });
+    
+    if (pedidosActivos.length > 3) {
+        html += `
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="#" onclick="cargarSeccion('estadoPedido'); return false;" style="color: #3498db; text-decoration: none; font-weight: 600;">
+                    Ver todos (${pedidosActivos.length} pedidos activos) →
+                </a>
+            </div>
+        `;
+    }
+    
+    container.innerHTML = html;
+}
+
+function renderMisCompras() {
+    const tbody = document.getElementById('tablaMisCompras');
+    if (!tbody) return;
+    
+    const pedidosCliente = [...historialCompras].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+    
+    if (pedidosCliente.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 40px;">
+                    <i class="fa-solid fa-clipboard-list" style="font-size: 50px; color: #ccc;"></i>
+                    <p style="margin: 15px 0; color: #666;">No tienes compras en los últimos 30 días</p>
+                    <button class="btn-primary" style="margin-top: 10px; padding: 12px 30px;" onclick="cargarSeccion('comprar')">
+                        <i class="fa-solid fa-cart-plus"></i> Comprar Ahora
+                    </button>
+                                 </td>
+             </tr>
+        `;
+        return;
+    }
+    
+    let html = '';
+    pedidosCliente.forEach(pedido => {
+        const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
+        const cantidadProductos = pedido.productos ? pedido.productos.length : 0;
+        
+        const estadoTexto = getEstadoTexto(pedido.estado);
+        const estadoClase = getEstadoClase(pedido.estado);
+        
+        let estadoPagoTexto = pedido.pagado ? 'Pagado' : 
+                            (pedido.estadoPago === 'validacion_transferencia' ? 'Validación' : 'Pendiente');
+        let estadoPagoClase = pedido.pagado ? 'estado-pagado' : 
+                            (pedido.estadoPago === 'validacion_transferencia' ? 'estado-validacion' : 'estado-pendiente');
+        
+        const metodoPago = pedido.metodoPago === 'efectivo' ? 'Efectivo' : 'Transferencia';
+        
+        let ubicacionTexto = '';
+        if (pedido.estado === 'disponible' && pedido.ubicacion) {
+            const ubicaciones = {
+                'Impresiones WJS': 'Impresiones WJS',
+                'Casa de Kiko': 'Casa de Kiko',
+                'La Banca KIKO': 'La Banca',
+                'Para despacho': 'Para despacho'
+            };
+            ubicacionTexto = ubicaciones[pedido.ubicacion] || pedido.ubicacion;
+        }
+        
+        html += `
+            <tr>
+                <td><strong style="color: #333;">${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</strong></td>
+                <td>${pedido.fechaFormateada || 'N/A'}</td>
+                <td>${cantidadProductos} productos</td>
+                <td><strong>RD$ ${total.toFixed(2)}</strong></td>
+                <td><span class="estado-badge ${estadoClase}">${estadoTexto}</span></td>
+                <td><span class="estado-badge ${estadoPagoClase}">${estadoPagoTexto}</span></td>
+                <td>${ubicacionTexto || '-'}</td>
+                <td>${metodoPago}</td>
+            </tr>
+        `;
+    });
+    
+    tbody.innerHTML = html;
+}
+
+function renderEstadoPedidos() {
+    const container = document.getElementById('pedidosActivosContainer');
+    const tbody = document.getElementById('tablaEstadoPedidos');
+    
+    const pedidosActivos = Object.values(pedidosEnTiempoReal);
+    
+    if (container) {
+        if (pedidosActivos.length === 0) {
+            container.innerHTML = `
+                <div style="background: #f8f9fa; padding: 40px; border-radius: 16px; text-align: center;">
+                    <i class="fa-solid fa-check-circle" style="font-size: 70px; color: #27ae60;"></i>
+                    <h3 style="margin: 20px 0 10px; color: #333;">No hay pedidos activos</h3>
+                    <p style="color: #666;">Todos tus pedidos han sido completados</p>
+                    <button class="btn-primary" style="margin-top: 20px; padding: 12px 30px;" onclick="cargarSeccion('comprar')">
+                        <i class="fa-solid fa-cart-plus"></i> Nuevo Pedido
+                    </button>
+                </div>
+            `;
+        } else {
+            let html = '';
+            pedidosActivos.forEach(pedido => {
+                const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
+                const progreso = getProgresoEstado(pedido.estado);
+                const estadoTexto = getEstadoTexto(pedido.estado);
+                const estadoClase = getEstadoClase(pedido.estado);
+                
+                let ubicacionInfo = '';
+                if (pedido.estado === 'disponible' && pedido.ubicacion) {
+                    const ubicaciones = {
+                        'Impresiones WJS': { icono: 'fa-store', texto: 'Impresiones WJS' },
+                        'Casa de Kiko': { icono: 'fa-home', texto: 'Casa de Kiko' },
+                        'La Banca KIKO': { icono: 'fa-building', texto: 'La Banca' },
+                        'despacho': { icono: 'fa-truck', texto: 'Para despacho' }
+                    };
+                    const ubic = ubicaciones[pedido.ubicacion] || { icono: 'fa-location-dot', texto: pedido.ubicacion };
+                    ubicacionInfo = `
+                        <div style="margin-top: 15px; padding: 12px; background: #e8f4fc; border-radius: 12px;">
+                            <i class="fa-solid ${ubic.icono}" style="color: #3498db;"></i>
+                            <strong style="margin-left: 8px; color: #2c3e50;">Disponible para retirar en:</strong>
+                            <span style="margin-left: 5px; color: #3498db;">${ubic.texto}</span>
+                        </div>
+                    `;
+                }
+                
+                html += `
+                    <div class="pedido-card">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                            <div>
+                                <h3 style="margin: 0; font-size: 1.2rem;">Pedido #${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</h3>
+                                <p style="color: #666; margin-top: 5px; font-size: 0.9rem;">${pedido.fechaFormateada || 'Fecha no disponible'}</p>
+                            </div>
+                            <span class="estado-badge ${estadoClase}" style="font-size: 13px; padding: 8px 20px;">${estadoTexto}</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <div class="progress-container">
+                                <div class="progress-bar" style="width: ${progreso}%"></div>
+                            </div>
+                            <div class="progress-steps">
+                                <div class="progress-step ${pedido.estado === 'recibido' ? 'active' : ''} ${['proceso', 'revision', 'disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
+                                    <div class="step-dot">1</div>
+                                    <div class="step-label">Recibido</div>
+                                </div>
+                                <div class="progress-step ${pedido.estado === 'proceso' ? 'active' : ''} ${['revision', 'disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
+                                    <div class="step-dot">2</div>
+                                    <div class="step-label">Proceso</div>
+                                </div>
+                                <div class="progress-step ${pedido.estado === 'revision' ? 'active' : ''} ${['disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
+                                    <div class="step-dot">3</div>
+                                    <div class="step-label">Revisión</div>
+                                </div>
+                                <div class="progress-step ${pedido.estado === 'disponible' ? 'active' : ''} ${['entregado'].includes(pedido.estado) ? 'completed' : ''}">
+                                    <div class="step-dot">4</div>
+                                    <div class="step-label">Disponible</div>
+                                </div>
+                                <div class="progress-step ${pedido.estado === 'entregado' ? 'active' : ''}">
+                                    <div class="step-dot">5</div>
+                                    <div class="step-label">Entregado</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${ubicacionInfo}
+                        
+                        ${pedido.comentarioEstado ? `
+                            <div class="comentario-pedido">
+                                <i class="fa-solid fa-comment"></i> <strong>Comentario:</strong> ${pedido.comentarioEstado}
+                            </div>
+                        ` : ''}
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; flex-wrap: wrap; gap: 15px;">
+                            <div>
+                                <p style="margin: 5px 0;"><strong>Total:</strong> RD$ ${total.toFixed(2)}</p>
+                                <p style="margin: 5px 0;"><strong>Método de pago:</strong> ${pedido.metodoPago === 'efectivo' ? 'Efectivo' : 'Transferencia'}</p>
+                                <p style="margin: 5px 0;"><strong>Estado de pago:</strong> 
+                                    <span style="color: ${pedido.pagado ? '#27ae60' : '#f39c12'}; font-weight: 600;">
+                                        <i class="fa-solid fa-${pedido.pagado ? 'check-circle' : 'clock'}"></i>
+                                        ${pedido.pagado ? 'Pagado' : 'Pendiente'}
+                                    </span>
+                                </p>
+                            </div>
+                            <button class="btn-primary" onclick="verDetallePedido('${pedido.firebaseKey}')" style="padding: 12px 25px;">
+                                <i class="fa-solid fa-eye"></i> Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+    }
+    
+    if (tbody) {
+        const pedidosHistorial = [...historialCompras].sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 10);
+        
+        if (pedidosHistorial.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px;">No hay pedidos en el historial</td></tr>`;
+        } else {
+            let htmlHistorial = '';
+            pedidosHistorial.forEach(pedido => {
+                const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
+                const estadoTexto = getEstadoTexto(pedido.estado);
+                const estadoClase = getEstadoClase(pedido.estado);
+                
+                let ubicacionTexto = '';
+                if (pedido.estado === 'disponible' && pedido.ubicacion) {
+                    const ubicaciones = {
+                        'wjs': 'WJS',
+                        'kiko': 'Kiko',
+                        'banca': 'Banca',
+                        'despacho': 'Despacho'
+                    };
+                    ubicacionTexto = ubicaciones[pedido.ubicacion] || pedido.ubicacion;
+                }
+                
+                htmlHistorial += `
+                    <tr>
+                        <td><strong>${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</strong></td>
+                        <td>${pedido.fechaFormateada || 'N/A'}</td>
+                        <td>RD$ ${total.toFixed(2)}</td>
+                        <td><span class="estado-badge ${estadoClase}">${estadoTexto}</span></td>
+                        <td>${ubicacionTexto || '-'}</td>
+                        <td>
+                            <span style="color: ${pedido.pagado ? '#27ae60' : '#f39c12'};">
+                                <i class="fa-solid fa-${pedido.pagado ? 'check-circle' : 'clock'}"></i>
+                                ${pedido.pagado ? 'Pagado' : 'Pendiente'}
+                            </span>
+                        </td>
+                        <td>${pedido.comentarioEstado ? pedido.comentarioEstado.substring(0, 30) + '...' : '-'}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = htmlHistorial;
+        }
+    }
+}
+
+function verDetallePedido(pedidoKey) {
+    const pedido = pedidosEnTiempoReal[pedidoKey] || historialCompras.find(p => p.firebaseKey === pedidoKey);
+    if (!pedido) return;
+    
+    const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
+    
+    const productosHTML = pedido.productos ? pedido.productos.map(p => `
+        <tr>
+            <td style="padding: 10px;">${p.nombre}</td>
+            <td style="text-align: center; padding: 10px;">${p.cantidad}</td>
+            <td style="text-align: right; padding: 10px;">RD$ ${p.precio.toFixed(2)}</td>
+            <td style="text-align: right; padding: 10px;"><strong>RD$ ${(p.cantidad * p.precio).toFixed(2)}</strong></td>
+        </tr>
+    `).join('') : '<tr><td colspan="4" style="text-align: center;">No hay productos</td></tr>';
+    
+    let ubicacionInfo = '';
+    if (pedido.estado === 'disponible' && pedido.ubicacion) {
+        const ubicaciones = {
+            'Impresiones WJS': 'Impresiones WJS (Local principal)',
+            'Casa de Kiko': 'Casa de Kiko',
+            'La Banca KIKO': 'La Banca',
+            'despacho': 'Para despacho a domicilio'
+        };
+        ubicacionInfo = `
+            <div style="background: #e8f4fc; padding: 16px; border-radius: 12px; margin: 15px 0;">
+                <i class="fa-solid fa-location-dot" style="color: #3498db;"></i>
+                <strong style="margin-left: 8px;">Disponible para retirar en:</strong>
+                <span style="margin-left: 5px; color: #2c3e50;">${ubicaciones[pedido.ubicacion] || pedido.ubicacion}</span>
+            </div>
+        `;
+    }
+    
+    const modalHTML = `
+        <div class="modal" id="modalDetallePedido">
+            <div class="modal-content" style="max-width: 800px;">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-receipt"></i> Detalle del Pedido #${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</h3>
+                    <button class="close-modal" onclick="document.getElementById('modalDetallePedido').classList.add('hidden')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px; background: #f8f9fa; padding: 20px; border-radius: 16px;">
+                        <div>
+                            <p style="color: #666; font-size: 12px; margin-bottom: 5px;">FECHA</p>
+                            <p style="font-weight: 600;">${pedido.fechaFormateada}</p>
+                        </div>
+                        <div>
+                            <p style="color: #666; font-size: 12px; margin-bottom: 5px;">ESTADO</p>
+                            <span class="estado-badge ${getEstadoClase(pedido.estado)}">${getEstadoTexto(pedido.estado)}</span>
+                        </div>
+                        <div>
+                            <p style="color: #666; font-size: 12px; margin-bottom: 5px;">MÉTODO DE PAGO</p>
+                            <p style="font-weight: 600;">${pedido.metodoPago === 'efectivo' ? 'Efectivo' : 'Transferencia'}</p>
+                        </div>
+                        <div>
+                            <p style="color: #666; font-size: 12px; margin-bottom: 5px;">ESTADO DE PAGO</p>
+                            <p style="font-weight: 600; color: ${pedido.pagado ? '#27ae60' : '#f39c12'};">
+                                <i class="fa-solid fa-${pedido.pagado ? 'check-circle' : 'clock'}"></i>
+                                ${pedido.pagado ? 'Pagado' : 'Pendiente'}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin-bottom: 15px;">Productos</h4>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f8f9fa; border-bottom: 2px solid #eee;">
+                                    <th style="padding: 12px; text-align: left;">Producto</th>
+                                    <th style="padding: 12px; text-align: center;">Cantidad</th>
+                                    <th style="padding: 12px; text-align: right;">Precio Unit.</th>
+                                    <th style="padding: 12px; text-align: right;">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${productosHTML}
+                            </tbody>
+                            <tfoot>
+                                <tr style="border-top: 2px solid #eee;">
+                                    <td colspan="3" style="padding: 15px; text-align: right;"><strong>TOTAL:</strong></td>
+                                    <td style="padding: 15px; text-align: right;"><strong style="color: #3498db; font-size: 1.1rem;">RD$ ${total.toFixed(2)}</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    ${ubicacionInfo}
+                    
+                    ${pedido.comentarioEstado ? `
+                        <div style="margin-top: 20px; padding: 16px; background: #fff3cd; border-radius: 12px;">
+                            <i class="fa-solid fa-comment" style="color: #856404;"></i>
+                            <strong style="margin-left: 8px; color: #856404;">Comentario del administrador:</strong>
+                            <p style="margin-top: 8px; color: #856404;">${pedido.comentarioEstado}</p>
+                        </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: 25px;">
+                        <h4 style="margin-bottom: 15px;">Progreso del Pedido</h4>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: ${getProgresoEstado(pedido.estado)}%"></div>
+                        </div>
+                        <div class="progress-steps">
+                            <div class="progress-step ${pedido.estado === 'recibido' ? 'active' : ''} ${['proceso', 'revision', 'disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
+                                <div class="step-dot">1</div>
+                                <div class="step-label">Recibido</div>
+                            </div>
+                            <div class="progress-step ${pedido.estado === 'proceso' ? 'active' : ''} ${['revision', 'disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
+                                <div class="step-dot">2</div>
+                                <div class="step-label">Proceso</div>
+                            </div>
+                            <div class="progress-step ${pedido.estado === 'revision' ? 'active' : ''} ${['disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
+                                <div class="step-dot">3</div>
+                                <div class="step-label">Revisión</div>
+                            </div>
+                            <div class="progress-step ${pedido.estado === 'disponible' ? 'active' : ''} ${['entregado'].includes(pedido.estado) ? 'completed' : ''}">
+                                <div class="step-dot">4</div>
+                                <div class="step-label">Disponible</div>
+                            </div>
+                            <div class="progress-step ${pedido.estado === 'entregado' ? 'active' : ''}">
+                                <div class="step-dot">5</div>
+                                <div class="step-label">Entregado</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-primary" onclick="document.getElementById('modalDetallePedido').classList.add('hidden')" style="width: 100%; padding: 14px;">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    let modalExistente = document.getElementById('modalDetallePedido');
+    if (modalExistente) modalExistente.remove();
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    setTimeout(() => document.getElementById('modalDetallePedido').classList.remove('hidden'), 10);
+}
+
+// ================= FUNCIONES AUXILIARES =================
+function getEstadoTexto(estado) {
+    const estados = {
+        'recibido': 'Recibido',
+        'proceso': 'En Proceso',
+        'revision': 'En Revisión',
+        'disponible': 'Disponible',
+        'entregado': 'Entregado',
+        'completado': 'Completado'
+    };
+    return estados[estado] || estado;
+}
+
+function getEstadoClase(estado) {
+    const clases = {
+        'recibido': 'estado-pendiente',
+        'proceso': 'estado-proceso',
+        'revision': 'estado-revision',
+        'disponible': 'estado-disponible',
+        'entregado': 'estado-entregado',
+        'completado': 'estado-entregado'
+    };
+    return clases[estado] || 'estado-pendiente';
+}
+
+function getProgresoEstado(estado) {
+    const progresos = {
+        'recibido': 20,
+        'proceso': 40,
+        'revision': 60,
+        'disponible': 80,
+        'entregado': 100,
+        'completado': 100
+    };
+    return progresos[estado] || 0;
+}
+
+function configurarEventListeners() {
+    window.addEventListener('click', function(e) {
+        const modales = document.querySelectorAll('.modal:not(.hidden)');
+        modales.forEach(modal => {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    });
+    
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            const sidebar = document.getElementById('sidebar');
+            const carritoElem = document.getElementById('carritoSidebar');
+            const overlay = document.getElementById('carritoOverlay');
+            sidebar.classList.remove('active');
+            carritoElem.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+    });
+}
+
 function cargarSeccion(seccion) {
     const content = document.getElementById("content");
+    document.querySelectorAll('.menu a[data-section]').forEach(link => {
+        link.classList.toggle('active', link.dataset.section === seccion);
+    });
+    document.querySelectorAll('.mobile-bottom-nav [data-mobile-section]').forEach(link => {
+        link.classList.toggle('active', link.dataset.mobileSection === seccion);
+    });
     
-    // Cerrar menú y overlay en móvil
     if (window.innerWidth <= 768) {
         document.getElementById('sidebar').classList.remove('active');
         document.getElementById('carritoOverlay').classList.remove('active');
@@ -1977,17 +2607,17 @@ function cargarSeccion(seccion) {
                 <p style="color: #666; margin-bottom: 30px;">¡Gracias por elegir Impresiones WJS! Aquí podrás realizar tus compras y hacer seguimiento a tus pedidos en tiempo real.</p>
                 
                 <div class="welcome-cards">
-                    <div class="welcome-card">
+                    <div class="welcome-card" role="button" tabindex="0" onclick="cargarSeccion('comprar')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cargarSeccion('comprar')}">
                         <i class="fa-solid fa-bolt"></i>
                         <h3 style="margin: 15px 0 10px;">Compra Rápida</h3>
                         <p style="opacity: 0.9;">Encuentra todos nuestros productos disponibles</p>
                     </div>
-                    <div class="welcome-card">
+                    <div class="welcome-card" role="button" tabindex="0" onclick="cargarSeccion('misCompras')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cargarSeccion('misCompras')}">
                         <i class="fa-solid fa-clipboard-list"></i>
                         <h3 style="margin: 15px 0 10px;">Mis Compras</h3>
                         <p style="opacity: 0.9;">Historial de tus pedidos (últimos 30 días)</p>
                     </div>
-                    <div class="welcome-card">
+                    <div class="welcome-card" role="button" tabindex="0" onclick="cargarSeccion('estadoPedido')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cargarSeccion('estadoPedido')}">
                         <i class="fa-solid fa-truck"></i>
                         <h3 style="margin: 15px 0 10px;">Seguimiento</h3>
                         <p style="opacity: 0.9;">Notificaciones automáticas en tiempo real</p>
@@ -2132,610 +2762,6 @@ function cargarSeccion(seccion) {
     }
 }
 
-function cargarResumenPedidosActivos() {
-    const container = document.getElementById('pedidosActivosResumen');
-    if (!container) return;
-    
-    const pedidosActivos = Object.values(pedidosEnTiempoReal).filter(p => 
-        p.estado !== 'entregado' && p.estado !== 'completado'
-    );
-    
-    if (pedidosActivos.length === 0) {
-        container.innerHTML = `
-            <div style="background: #f8f9fa; padding: 30px; border-radius: 16px; text-align: center;">
-                <i class="fa-solid fa-box-open" style="font-size: 50px; color: #ccc;"></i>
-                <p style="margin-top: 15px; color: #666;">No tienes pedidos activos</p>
-                <button class="btn btn-primary" style="margin-top: 20px; padding: 12px 30px;" onclick="cargarSeccion('comprar')">
-                    <i class="fa-solid fa-cart-plus"></i> Hacer un Pedido
-                </button>
-            </div>
-        `;
-        return;
-    }
-    
-    let html = '';
-    pedidosActivos.slice(0, 3).forEach(pedido => {
-        const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
-        const estadoTexto = getEstadoTexto(pedido.estado);
-        const estadoClase = getEstadoClase(pedido.estado);
-        
-        let ubicacionTexto = '';
-        if (pedido.estado === 'disponible' && pedido.ubicacion) {
-            const ubicaciones = {
-                'Impresiones WJS': '🏢 Impresiones WJS',
-                'Casa de Kiko': '🏠 Casa de Kiko',
-                'La Banca KIKO ': '🏪 La Banca',
-                'Para despacho': '🚚 Para despacho'
-            };
-            ubicacionTexto = `<p style="margin-top: 5px; color: #27ae60;"><i class="fa-solid fa-location-dot"></i> ${ubicaciones[pedido.ubicacion] || pedido.ubicacion}</p>`;
-        }
-        
-        html += `
-            <div style="background: white; border: 1px solid #eee; border-radius: 16px; padding: 20px; margin-top: 15px;">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
-                    <div>
-                        <strong style="font-size: 16px;">Pedido #${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</strong>
-                        <span class="estado-badge ${estadoClase}" style="margin-left: 10px;">${estadoTexto}</span>
-                        ${ubicacionTexto}
-                        <p style="margin-top: 8px; color: #666;">RD$ ${total.toFixed(2)} - ${new Date(pedido.fecha).toLocaleDateString()}</p>
-                    </div>
-                    <button class="btn btn-primary" onclick="cargarSeccion('estadoPedido')" style="padding: 10px 20px;">
-                        <i class="fa-solid fa-eye"></i> Seguir
-                    </button>
-                </div>
-                ${pedido.comentarioEstado ? `
-                    <div class="comentario-pedido" style="margin-top: 15px;">
-                        <i class="fa-solid fa-comment"></i> ${pedido.comentarioEstado}
-                    </div>
-                ` : ''}
-            </div>
-        `;
-    });
-    
-    if (pedidosActivos.length > 3) {
-        html += `
-            <div style="text-align: center; margin-top: 20px;">
-                <a href="#" onclick="cargarSeccion('estadoPedido'); return false;" style="color: #3498db; text-decoration: none; font-weight: 600;">
-                    Ver todos (${pedidosActivos.length} pedidos activos) →
-                </a>
-            </div>
-        `;
-    }
-    
-    container.innerHTML = html;
-}
-
-// ================= FUNCIONES PARA CARGAR PEDIDOS =================
-function renderMisCompras() {
-    const tbody = document.getElementById('tablaMisCompras');
-    if (!tbody) return;
-    
-    // Usar historial de los últimos 30 días
-    const pedidosCliente = [...historialCompras].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-    
-    if (pedidosCliente.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="8" style="text-align: center; padding: 40px;">
-                    <i class="fa-solid fa-clipboard-list" style="font-size: 50px; color: #ccc;"></i>
-                    <p style="margin: 15px 0; color: #666;">No tienes compras en los últimos 30 días</p>
-                    <button class="btn btn-primary" style="margin-top: 10px; padding: 12px 30px;" onclick="cargarSeccion('comprar')">
-                        <i class="fa-solid fa-cart-plus"></i> Comprar Ahora
-                    </button>
-                </td>
-            </tr>
-        `;
-        return;
-    }
-    
-    let html = '';
-    pedidosCliente.forEach(pedido => {
-        const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
-        const cantidadProductos = pedido.productos ? pedido.productos.length : 0;
-        
-        const estadoTexto = getEstadoTexto(pedido.estado);
-        const estadoClase = getEstadoClase(pedido.estado);
-        
-        let estadoPagoTexto = pedido.pagado ? 'Pagado' : 
-                            (pedido.estadoPago === 'validacion_transferencia' ? 'Validación' : 'Pendiente');
-        let estadoPagoClase = pedido.pagado ? 'estado-pagado' : 
-                            (pedido.estadoPago === 'validacion_transferencia' ? 'estado-validacion' : 'estado-pendiente');
-        
-        const metodoPago = pedido.metodoPago === 'efectivo' ? 'Efectivo' : 'Transferencia';
-        
-        let ubicacionTexto = '';
-        if (pedido.estado === 'disponible' && pedido.ubicacion) {
-            const ubicaciones = {
-                'Impresiones WJS': 'Impresiones WJS',
-                'Casa de Kiko': 'Casa de Kiko',
-                'La Banca KIKO': 'La Banca',
-                'Para despacho': 'Para despacho'
-            };
-            ubicacionTexto = ubicaciones[pedido.ubicacion] || pedido.ubicacion;
-        }
-        
-        html += `
-            <tr>
-                <td><strong style="color: #333;">${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</strong></td>
-                <td>${pedido.fechaFormateada || 'N/A'}</td>
-                <td>${cantidadProductos} productos</td>
-                <td><strong>RD$ ${total.toFixed(2)}</strong></td>
-                <td><span class="estado-badge ${estadoClase}">${estadoTexto}</span></td>
-                <td><span class="estado-badge ${estadoPagoClase}">${estadoPagoTexto}</span></td>
-                <td>${ubicacionTexto || '-'}</td>
-                <td>${metodoPago}</td>
-            </tr>
-        `;
-    });
-    
-    tbody.innerHTML = html;
-}
-
-function renderEstadoPedidos() {
-    const container = document.getElementById('pedidosActivosContainer');
-    const tbody = document.getElementById('tablaEstadoPedidos');
-    
-    const pedidosActivos = Object.values(pedidosEnTiempoReal);
-    
-    if (container) {
-        if (pedidosActivos.length === 0) {
-            container.innerHTML = `
-                <div style="background: #f8f9fa; padding: 40px; border-radius: 16px; text-align: center;">
-                    <i class="fa-solid fa-check-circle" style="font-size: 70px; color: #27ae60;"></i>
-                    <h3 style="margin: 20px 0 10px; color: #333;">No hay pedidos activos</h3>
-                    <p style="color: #666;">Todos tus pedidos han sido completados</p>
-                    <button class="btn btn-primary" style="margin-top: 20px; padding: 12px 30px;" onclick="cargarSeccion('comprar')">
-                        <i class="fa-solid fa-cart-plus"></i> Nuevo Pedido
-                    </button>
-                </div>
-            `;
-        } else {
-            let html = '';
-            pedidosActivos.forEach(pedido => {
-                const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
-                const progreso = getProgresoEstado(pedido.estado);
-                const estadoTexto = getEstadoTexto(pedido.estado);
-                const estadoClase = getEstadoClase(pedido.estado);
-                
-                let ubicacionInfo = '';
-                if (pedido.estado === 'disponible' && pedido.ubicacion) {
-                    const ubicaciones = {
-                        'Impresiones WJS': { icono: 'fa-store', texto: 'Impresiones WJS' },
-                        'Casa de Kiko': { icono: 'fa-home', texto: 'Casa de Kiko' },
-                        'La Banca KIKO': { icono: 'fa-building', texto: 'La Banca' },
-                        'despacho': { icono: 'fa-truck', texto: 'Para despacho' }
-                    };
-                    const ubic = ubicaciones[pedido.ubicacion] || { icono: 'fa-location-dot', texto: pedido.ubicacion };
-                    ubicacionInfo = `
-                        <div style="margin-top: 15px; padding: 12px; background: #e8f4fc; border-radius: 12px;">
-                            <i class="fa-solid ${ubic.icono}" style="color: #3498db;"></i>
-                            <strong style="margin-left: 8px; color: #2c3e50;">Disponible para retirar en:</strong>
-                            <span style="margin-left: 5px; color: #3498db;">${ubic.texto}</span>
-                        </div>
-                    `;
-                }
-                
-                html += `
-                    <div class="pedido-card">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
-                            <div>
-                                <h3 style="margin: 0; font-size: 1.2rem;">Pedido #${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</h3>
-                                <p style="color: #666; margin-top: 5px; font-size: 0.9rem;">${pedido.fechaFormateada || 'Fecha no disponible'}</p>
-                            </div>
-                            <span class="estado-badge ${estadoClase}" style="font-size: 13px; padding: 8px 20px;">${estadoTexto}</span>
-                        </div>
-                        
-                        <div style="margin-bottom: 25px;">
-                            <div class="progress-container">
-                                <div class="progress-bar" style="width: ${progreso}%"></div>
-                            </div>
-                            <div class="progress-steps">
-                                <div class="progress-step ${pedido.estado === 'recibido' ? 'active' : ''} ${['proceso', 'revision', 'disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
-                                    <div class="step-dot">1</div>
-                                    <div class="step-label">Recibido</div>
-                                </div>
-                                <div class="progress-step ${pedido.estado === 'proceso' ? 'active' : ''} ${['revision', 'disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
-                                    <div class="step-dot">2</div>
-                                    <div class="step-label">Proceso</div>
-                                </div>
-                                <div class="progress-step ${pedido.estado === 'revision' ? 'active' : ''} ${['disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
-                                    <div class="step-dot">3</div>
-                                    <div class="step-label">Revisión</div>
-                                </div>
-                                <div class="progress-step ${pedido.estado === 'disponible' ? 'active' : ''} ${['entregado'].includes(pedido.estado) ? 'completed' : ''}">
-                                    <div class="step-dot">4</div>
-                                    <div class="step-label">Disponible</div>
-                                </div>
-                                <div class="progress-step ${pedido.estado === 'entregado' ? 'active' : ''}">
-                                    <div class="step-dot">5</div>
-                                    <div class="step-label">Entregado</div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        ${ubicacionInfo}
-                        
-                        ${pedido.comentarioEstado ? `
-                            <div class="comentario-pedido">
-                                <i class="fa-solid fa-comment"></i> <strong>Comentario:</strong> ${pedido.comentarioEstado}
-                            </div>
-                        ` : ''}
-                        
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; flex-wrap: wrap; gap: 15px;">
-                            <div>
-                                <p style="margin: 5px 0;"><strong>Total:</strong> RD$ ${total.toFixed(2)}</p>
-                                <p style="margin: 5px 0;"><strong>Método de pago:</strong> ${pedido.metodoPago === 'efectivo' ? 'Efectivo' : 'Transferencia'}</p>
-                                <p style="margin: 5px 0;"><strong>Estado de pago:</strong> 
-                                    <span style="color: ${pedido.pagado ? '#27ae60' : '#f39c12'}; font-weight: 600;">
-                                        <i class="fa-solid fa-${pedido.pagado ? 'check-circle' : 'clock'}"></i>
-                                        ${pedido.pagado ? 'Pagado' : 'Pendiente'}
-                                    </span>
-                                </p>
-                            </div>
-                            <button class="btn btn-primary" onclick="verDetallePedido('${pedido.firebaseKey}')" style="padding: 12px 25px;">
-                                <i class="fa-solid fa-eye"></i> Ver Detalles
-                            </button>
-                        </div>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        }
-    }
-    
-    if (tbody) {
-        const pedidosHistorial = [...historialCompras].sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 10);
-        
-        if (pedidosHistorial.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px;">No hay pedidos en el historial</td></tr>`;
-        } else {
-            let htmlHistorial = '';
-            pedidosHistorial.forEach(pedido => {
-                const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
-                const estadoTexto = getEstadoTexto(pedido.estado);
-                const estadoClase = getEstadoClase(pedido.estado);
-                
-                let ubicacionTexto = '';
-                if (pedido.estado === 'disponible' && pedido.ubicacion) {
-                    const ubicaciones = {
-                        'wjs': 'WJS',
-                        'kiko': 'Kiko',
-                        'banca': 'Banca',
-                        'despacho': 'Despacho'
-                    };
-                    ubicacionTexto = ubicaciones[pedido.ubicacion] || pedido.ubicacion;
-                }
-                
-                htmlHistorial += `
-                    <tr>
-                        <td><strong>${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</strong></td>
-                        <td>${pedido.fechaFormateada || 'N/A'}</td>
-                        <td>RD$ ${total.toFixed(2)}</td>
-                        <td><span class="estado-badge ${estadoClase}">${estadoTexto}</span></td>
-                        <td>${ubicacionTexto || '-'}</td>
-                        <td>
-                            <span style="color: ${pedido.pagado ? '#27ae60' : '#f39c12'};">
-                                <i class="fa-solid fa-${pedido.pagado ? 'check-circle' : 'clock'}"></i>
-                                ${pedido.pagado ? 'Pagado' : 'Pendiente'}
-                            </span>
-                        </td>
-                        <td>${pedido.comentarioEstado ? pedido.comentarioEstado.substring(0, 30) + '...' : '-'}</td>
-                    </tr>
-                `;
-            });
-            tbody.innerHTML = htmlHistorial;
-        }
-    }
-}
-
-function verDetallePedido(pedidoKey) {
-    const pedido = pedidosEnTiempoReal[pedidoKey] || historialCompras.find(p => p.firebaseKey === pedidoKey);
-    if (!pedido) return;
-    
-    const total = pedido.productos ? pedido.productos.reduce((sum, p) => sum + (p.precio * p.cantidad), 0) : 0;
-    
-    const productosHTML = pedido.productos ? pedido.productos.map(p => `
-        <tr>
-            <td>${p.nombre}</td>
-            <td style="text-align: center;">${p.cantidad}</td>
-            <td style="text-align: right;">RD$ ${p.precio.toFixed(2)}</td>
-            <td style="text-align: right;"><strong>RD$ ${(p.cantidad * p.precio).toFixed(2)}</strong></td>
-        </tr>
-    `).join('') : '';
-    
-    let ubicacionInfo = '';
-    if (pedido.estado === 'disponible' && pedido.ubicacion) {
-        const ubicaciones = {
-            'Impresiones WJS': 'Impresiones WJS (Local principal)',
-            'Casa de Kiko': 'Casa de Kiko',
-            'La Banca KIKO': 'La Banca',
-            'despacho': 'Para despacho a domicilio'
-        };
-        ubicacionInfo = `
-            <div style="background: #e8f4fc; padding: 16px; border-radius: 12px; margin: 15px 0;">
-                <i class="fa-solid fa-location-dot" style="color: #3498db;"></i>
-                <strong style="margin-left: 8px;">Disponible para retirar en:</strong>
-                <span style="margin-left: 5px; color: #2c3e50;">${ubicaciones[pedido.ubicacion] || pedido.ubicacion}</span>
-            </div>
-        `;
-    }
-    
-    const modalHTML = `
-        <div class="modal" id="modalDetallePedido">
-            <div class="modal-content" style="max-width: 800px;">
-                <div class="modal-header">
-                    <h3><i class="fa-solid fa-receipt"></i> Detalle del Pedido #${pedido.id ? pedido.id.substring(0, 8) : 'N/A'}</h3>
-                    <button class="close-modal" onclick="document.getElementById('modalDetallePedido').classList.add('hidden')">×</button>
-                </div>
-                <div class="modal-body">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px; background: #f8f9fa; padding: 20px; border-radius: 16px;">
-                        <div>
-                            <p style="color: #666; font-size: 12px; margin-bottom: 5px;">FECHA</p>
-                            <p style="font-weight: 600;">${pedido.fechaFormateada}</p>
-                        </div>
-                        <div>
-                            <p style="color: #666; font-size: 12px; margin-bottom: 5px;">ESTADO</p>
-                            <span class="estado-badge ${getEstadoClase(pedido.estado)}">${getEstadoTexto(pedido.estado)}</span>
-                        </div>
-                        <div>
-                            <p style="color: #666; font-size: 12px; margin-bottom: 5px;">MÉTODO DE PAGO</p>
-                            <p style="font-weight: 600;">${pedido.metodoPago === 'efectivo' ? 'Efectivo' : 'Transferencia'}</p>
-                        </div>
-                        <div>
-                            <p style="color: #666; font-size: 12px; margin-bottom: 5px;">ESTADO DE PAGO</p>
-                            <p style="font-weight: 600; color: ${pedido.pagado ? '#27ae60' : '#f39c12'};">
-                                <i class="fa-solid fa-${pedido.pagado ? 'check-circle' : 'clock'}"></i>
-                                ${pedido.pagado ? 'Pagado' : 'Pendiente'}
-                            </p>
-                        </div>
-                    </div>
-                    
-                    <h4 style="margin-bottom: 15px;">Productos</h4>
-                    <div style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse;">
-                            <thead>
-                                <tr style="background: #f8f9fa;">
-                                    <th style="padding: 12px; text-align: left;">Producto</th>
-                                    <th style="padding: 12px; text-align: center;">Cantidad</th>
-                                    <th style="padding: 12px; text-align: right;">Precio Unit.</th>
-                                    <th style="padding: 12px; text-align: right;">Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${productosHTML}
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="3" style="padding: 15px; text-align: right; border-top: 2px solid #eee;"><strong>TOTAL:</strong></td>
-                                    <td style="padding: 15px; text-align: right; border-top: 2px solid #eee;"><strong style="color: #3498db; font-size: 1.1rem;">RD$ ${total.toFixed(2)}</strong></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                    
-                    ${ubicacionInfo}
-                    
-                    ${pedido.comentarioEstado ? `
-                        <div style="margin-top: 20px; padding: 16px; background: #fff3cd; border-radius: 12px;">
-                            <i class="fa-solid fa-comment" style="color: #856404;"></i>
-                            <strong style="margin-left: 8px; color: #856404;">Comentario del administrador:</strong>
-                            <p style="margin-top: 8px; color: #856404;">${pedido.comentarioEstado}</p>
-                        </div>
-                    ` : ''}
-                    
-                    <div style="margin-top: 25px;">
-                        <h4 style="margin-bottom: 15px;">Progreso del Pedido</h4>
-                        <div class="progress-container">
-                            <div class="progress-bar" style="width: ${getProgresoEstado(pedido.estado)}%"></div>
-                        </div>
-                        <div class="progress-steps">
-                            <div class="progress-step ${pedido.estado === 'recibido' ? 'active' : ''} ${['proceso', 'revision', 'disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
-                                <div class="step-dot">1</div>
-                                <div class="step-label">Recibido</div>
-                            </div>
-                            <div class="progress-step ${pedido.estado === 'proceso' ? 'active' : ''} ${['revision', 'disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
-                                <div class="step-dot">2</div>
-                                <div class="step-label">Proceso</div>
-                            </div>
-                            <div class="progress-step ${pedido.estado === 'revision' ? 'active' : ''} ${['disponible', 'entregado'].includes(pedido.estado) ? 'completed' : ''}">
-                                <div class="step-dot">3</div>
-                                <div class="step-label">Revisión</div>
-                            </div>
-                            <div class="progress-step ${pedido.estado === 'disponible' ? 'active' : ''} ${['entregado'].includes(pedido.estado) ? 'completed' : ''}">
-                                <div class="step-dot">4</div>
-                                <div class="step-label">Disponible</div>
-                            </div>
-                            <div class="progress-step ${pedido.estado === 'entregado' ? 'active' : ''}">
-                                <div class="step-dot">5</div>
-                                <div class="step-label">Entregado</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" onclick="document.getElementById('modalDetallePedido').classList.add('hidden')" style="width: 100%; padding: 14px;">
-                        Cerrar
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    let modalExistente = document.getElementById('modalDetallePedido');
-    if (modalExistente) modalExistente.remove();
-    
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-    setTimeout(() => document.getElementById('modalDetallePedido').classList.remove('hidden'), 10);
-}
-
-// ================= FUNCIONES AUXILIARES =================
-function getEstadoTexto(estado) {
-    const estados = {
-        'recibido': 'Recibido',
-        'proceso': 'En Proceso',
-        'revision': 'En Revisión',
-        'disponible': 'Disponible',
-        'entregado': 'Entregado',
-        'completado': 'Completado'
-    };
-    return estados[estado] || estado;
-}
-
-function getEstadoClase(estado) {
-    const clases = {
-        'recibido': 'estado-pendiente',
-        'proceso': 'estado-proceso',
-        'revision': 'estado-revision',
-        'disponible': 'estado-disponible',
-        'entregado': 'estado-entregado',
-        'completado': 'estado-entregado'
-    };
-    return clases[estado] || 'estado-pendiente';
-}
-
-function getProgresoEstado(estado) {
-    const progresos = {
-        'recibido': 20,
-        'proceso': 40,
-        'revision': 60,
-        'disponible': 80,
-        'entregado': 100,
-        'completado': 100
-    };
-    return progresos[estado] || 0;
-}
-
-function configurarEventListeners() {
-    window.addEventListener('click', function(e) {
-        const modales = document.querySelectorAll('.modal:not(.hidden)');
-        modales.forEach(modal => {
-            if (e.target === modal) {
-                modal.classList.add('hidden');
-            }
-        });
-    });
-    
-    window.addEventListener('resize', function() {
-        if (window.innerWidth > 768) {
-            const sidebar = document.getElementById('sidebar');
-            const carrito = document.getElementById('carritoSidebar');
-            const overlay = document.getElementById('carritoOverlay');
-            sidebar.classList.remove('active');
-            carrito.classList.remove('active');
-            overlay.classList.remove('active');
-        }
-    });
-}
-
-function buscarProductos() {
-    const busqueda = document.getElementById('buscarProducto').value.toLowerCase();
-    const categoria = document.getElementById('categoriaFiltro').value;
-    
-    let productosFiltrados = productosDisponibles;
-    
-    if (busqueda) {
-        productosFiltrados = productosFiltrados.filter(p => 
-            (p.nombre && p.nombre.toLowerCase().includes(busqueda)) || 
-            (p.id && p.id.toLowerCase().includes(busqueda))
-        );
-    }
-    
-    if (categoria) {
-        productosFiltrados = productosFiltrados.filter(p => p.categoria === categoria);
-    }
-    
-    renderProductosFiltrados(productosFiltrados);
-}
-
-function renderProductosFiltrados(productosFiltrados) {
-    const container = document.getElementById('productosContainer');
-    if (!container) return;
-    
-    if (productosFiltrados.length === 0) {
-        container.innerHTML = `
-            <div style="text-align: center; padding: 60px; grid-column: 1 / -1;">
-                <i class="fa-solid fa-search" style="font-size: 60px; color: #ccc;"></i>
-                <h3 style="margin: 20px 0; color: #666;">No se encontraron productos</h3>
-                <p style="color: #999;">Intenta con otros términos de búsqueda</p>
-            </div>
-        `;
-        return;
-    }
-    
-    let html = '';
-    productosFiltrados.forEach(producto => {
-        let imagenSrc = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMTIiIGZpbGw9IiM3ZjAwZmYiLz48cGF0aCBkPSJNMzAgNDBMNTAgNjBMNzAgNDAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPg==';
-        
-        try {
-            const imagenes = JSON.parse(localStorage.getItem('imagenesProductos') || '{}');
-            if (imagenes[producto.id]) {
-                imagenSrc = imagenes[producto.id];
-            }
-        } catch (e) {}
-        
-        const stockClass = producto.stock <= 5 ? 'stock-bajo' : producto.stock <= 10 ? 'stock-medio' : 'stock-alto';
-        const stockTexto = producto.stock <= 5 ? 'Bajo' : producto.stock <= 10 ? 'Medio' : 'Alto';
-        
-        html += `
-            <div class="producto-card" onclick="seleccionarProducto('${producto.firebaseKey}')">
-                <img src="${imagenSrc}" alt="${producto.nombre}" class="producto-img" loading="lazy">
-                <div class="producto-info">
-                    <h4>${producto.nombre}</h4>
-                    <p style="color: #666; font-size: 13px; margin: 5px 0;">${producto.categoria || 'Sin categoría'}</p>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span class="producto-precio">RD$ ${producto.precioVenta.toFixed(2)}</span>
-                        <span class="stock-badge ${stockClass}">${stockTexto}</span>
-                    </div>
-                    <button class="btn-comprar" onclick="event.stopPropagation(); agregarAlCarrito('${producto.firebaseKey}')">
-                        <i class="fa-solid fa-cart-plus"></i> Agregar
-                    </button>
-                </div>
-            </div>
-        `;
-    });
-    
-    container.innerHTML = html;
-}
-
-function cargarProductosDestacados() {
-    const container = document.getElementById('productosInicio');
-    if (!container) return;
-    
-    const productosDestacados = productosDisponibles.slice(0, Math.min(4, productosDisponibles.length));
-    
-    if (productosDestacados.length === 0) {
-        container.innerHTML = '<p style="text-align: center; padding: 20px;">No hay productos disponibles</p>';
-        return;
-    }
-    
-    let html = '';
-    productosDestacados.forEach(producto => {
-        let imagenSrc = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMTIiIGZpbGw9IiM3ZjAwZmYiLz48cGF0aCBkPSJNMzAgNDBMNTAgNjBMNzAgNDAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPg==';
-        
-        try {
-            const imagenes = JSON.parse(localStorage.getItem('imagenesProductos') || '{}');
-            if (imagenes[producto.id]) imagenSrc = imagenes[producto.id];
-        } catch (e) {}
-        
-        html += `
-            <div class="producto-card" onclick="seleccionarProducto('${producto.firebaseKey}')">
-                <img src="${imagenSrc}" alt="${producto.nombre}" class="producto-img" loading="lazy">
-                <div class="producto-info">
-                    <h4>${producto.nombre.substring(0, 30)}${producto.nombre.length > 30 ? '...' : ''}</h4>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-                        <span class="producto-precio">RD$ ${producto.precioVenta.toFixed(2)}</span>
-                    </div>
-                    <button class="btn-comprar" onclick="event.stopPropagation(); agregarAlCarrito('${producto.firebaseKey}')">
-                        <i class="fa-solid fa-cart-plus"></i> Agregar
-                    </button>
-                </div>
-            </div>
-        `;
-    });
-    
-    container.innerHTML = html;
-}
-
 // ================= SISTEMA DE NOTIFICACIONES =================
 function mostrarNotificacion(titulo, mensaje, tipo = 'info', pedido = null) {
     const container = document.getElementById('notificacionesContainer');
@@ -2759,8 +2785,8 @@ function mostrarNotificacion(titulo, mensaje, tipo = 'info', pedido = null) {
                 <div class="notificacion-title">${titulo}</div>
                 <div class="notificacion-message">${mensaje}</div>
                 ${pedido ? `
-                    <button class="btn btn-primary btn-small" onclick="cargarSeccion('estadoPedido'); document.getElementById('${notificacionId}').remove();" 
-                            style="margin-top: 12px; padding: 8px 16px; font-size: 12px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                    <button class="btn-primary" onclick="cargarSeccion('estadoPedido'); document.getElementById('${notificacionId}').remove();" 
+                            style="margin-top: 12px; padding: 8px 16px; font-size: 12px;">
                         <i class="fa-solid fa-eye"></i> Ver Pedido
                     </button>
                 ` : ''}
@@ -2830,7 +2856,7 @@ window.verDetallePedido = verDetallePedido;
 window.abrirNotificaciones = abrirNotificaciones;
 window.mostrarNotificacion = mostrarNotificacion;
 
-console.log('Sistema cliente cargado correctamente - Versión Responsiva');
+console.log('✅ Sistema cliente cargado correctamente - Versión con imágenes desde Firebase');
 </script>
 </body>
 </html>

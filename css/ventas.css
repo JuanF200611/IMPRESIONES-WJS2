@@ -688,6 +688,23 @@ body {
     border-color: #7f00ff;
 }
 
+.clientes-modal { width:min(94vw,560px); border-radius:22px; overflow:hidden; }
+#buscarCliente { width:calc(100% - 36px); margin:8px 18px 12px; padding:14px 16px; border:1px solid #dbe5ef; border-radius:14px; background:#f8fbff; font-size:15px; outline:none; }
+#buscarCliente:focus { border-color:#4594d2; box-shadow:0 0 0 3px #4594d21b; }
+.clientes-lista { max-height:min(55vh,460px); padding:4px 18px 14px; }
+.cliente-item { width:100%; display:flex; align-items:center; gap:13px; text-align:left; color:#253b54; background:#fff; border:1px solid #e7edf4; border-radius:15px; margin:7px 0; padding:12px 14px; cursor:pointer; }
+.cliente-item:hover { background:#f4f9ff; border-color:#8ec0e8; transform:translateY(-1px); }
+.cliente-item-avatar { width:44px; height:44px; border-radius:14px; }
+.cliente-info { min-width:0; flex:1; display:flex; flex-direction:column; gap:4px; }
+.cliente-info strong { font-size:14px; color:#233a53; }
+.cliente-info small { font-size:12px; color:#79899b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cliente-item-arrow { color:#9aabba; font-size:13px; }
+.clientes-empty { padding:28px 16px; color:#7d8b9b; text-align:center; }
+.cliente-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.cliente-header > span { min-width:0; }
+.cliente-header strong { color:#176faa; }
+.btn-cambiar-cliente { white-space:nowrap; }
+
 .cliente-avatar {
     width: 40px;
     height: 40px;
@@ -869,4 +886,50 @@ body {
     .btn-imprimir {
         grid-column: auto;
     }
+}/* Punto de venta: interfaz clara y compacta */
+:root { --sales-ink:#1c2d43; --sales-muted:#78879a; --sales-line:#e2e9f1; --sales-blue:#1768aa; --sales-bg:#f3f6fa; }
+html,body { width:100%;height:100%;min-height:0; }
+body { overflow:hidden;background:var(--sales-bg);color:var(--sales-ink); }
+.ventas-container { height:100%;min-height:0;padding:14px;gap:12px; }
+.ventas-header { display:grid;grid-template-columns:minmax(150px,190px) minmax(220px,1fr) minmax(170px,215px) auto;gap:11px;align-items:center;padding:13px 16px;background:#fff;border:1px solid var(--sales-line);border-radius:16px;box-shadow:0 4px 14px #152c4608; }
+.ventas-title { display:flex;flex-direction:column;gap:3px;padding-left:2px; }.ventas-title span { color:#8696a9;font-size:9px;font-weight:800;letter-spacing:.15em; }.ventas-title strong { color:#183b5e;font-size:17px; }
+.buscar-producto-wrap { height:42px;display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid #dce5ee;border-radius:11px;background:#f8fafc;color:#8293a5; }.buscar-producto-wrap:focus-within { border-color:#73a9d9;box-shadow:0 0 0 3px #3985c51c;background:#fff; }.buscar-producto-wrap input { width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;color:var(--sales-ink);font-size:12px;box-shadow:none!important; }
+#filtroCategoria { height:42px;min-width:0;padding:0 12px;border:1px solid #dce5ee;border-radius:11px;background:#fff;color:#43566e;font-size:12px; }
+.ventas-header>button { height:42px;padding:0 15px;border:0;border-radius:11px;background:#eaf3fc;color:#1b64a0;font-size:12px;font-weight:700;white-space:nowrap; }.ventas-header>button:hover { background:#dbeeff;transform:none; }
+.ventas-body { min-height:0;flex:1;display:flex;gap:14px;overflow:hidden;padding:0; }
+.catalogo-panel { min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;padding:15px;border:1px solid var(--sales-line);border-radius:16px;background:#f8fafc; }
+.catalogo-heading { display:flex;justify-content:space-between;align-items:center;gap:10px;padding:1px 3px 12px; }.catalogo-heading>div>span { color:#8c9aac;font-size:9px;font-weight:800;letter-spacing:.13em; }.catalogo-heading h2 { margin:3px 0 0;color:#213c59;font-size:16px; }.catalogo-heading>span { padding:6px 9px;border-radius:20px;background:#eaf1f8;color:#667d96;font-size:10px;font-weight:700;white-space:nowrap; }
+.productos-grid { min-height:0;flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));grid-auto-rows:minmax(214px,auto);align-content:start;gap:11px;overflow-y:auto;padding:2px 4px 8px 2px; }
+.producto-card { width:100%;min-width:0;height:auto;min-height:214px;display:flex;flex-direction:column;overflow:hidden;padding:0;border:1px solid #e4eaf1;border-radius:14px;background:#fff;text-align:left;box-shadow:0 2px 8px #19314b08;cursor:pointer;transition:transform .17s ease,border-color .17s ease,box-shadow .17s ease; }.producto-card:hover { transform:translateY(-3px);border-color:#83b6e0;box-shadow:0 9px 20px #17385815; }
+.producto-img { width:100%;height:112px;flex:none;display:grid;place-items:center;padding:12px;background:linear-gradient(145deg,#f5f8fb,#edf3f8); }.producto-img img { max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply; }.producto-sin-imagen { color:#a7b9ca;font-size:32px; }
+.producto-info { min-height:0;display:flex;flex:1;flex-direction:column;gap:6px;padding:10px 11px 11px; }.producto-card-top { display:flex;justify-content:space-between;align-items:center;gap:5px; }.producto-info .producto-categoria { max-width:58%;overflow:hidden;margin:0;padding:4px 7px;border-radius:7px;background:#f0f4f8;color:#72849a;font-size:9px;text-overflow:ellipsis;white-space:nowrap; }.producto-info .producto-stock { padding:4px 7px;border-radius:7px;font-size:9px;white-space:nowrap; }.producto-nombre { min-height:34px;display:-webkit-box;overflow:hidden;color:#243950;font-size:12px;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2; }.producto-info .producto-precio { margin:0;color:#1768aa;font-size:16px;line-height:1.2; }.producto-info .producto-id { align-self:flex-start;margin-top:auto;padding:3px 6px;background:transparent;color:#91a0af;font-size:9px; }
+.producto-empty,.producto-loading { grid-column:1/-1;align-self:start;display:flex;flex-direction:column;align-items:center;gap:7px;padding:40px 20px;color:#7d8b9a;text-align:center; }.producto-empty i { margin-bottom:3px;color:#89a3bb;font-size:25px; }.producto-empty strong { color:#41566d;font-size:13px; }.producto-empty span { font-size:11px; }
+.ticket-container { width:355px;min-width:325px;height:100%;min-height:0;flex:none;border:1px solid #dce5ef;border-radius:17px;background:#fff;box-shadow:0 8px 24px #172f480d; }.ticket-header { min-height:58px;padding:12px 15px;background:linear-gradient(110deg,#163b60,#1768aa); }.ticket-header h2 { gap:9px;font-size:15px; }.btn-limpiar { padding:7px 9px;border:1px solid #ffffff2b;border-radius:9px;background:#ffffff18;font-size:10px; }.btn-limpiar:hover { background:#ffffff2c; }
+.cliente-info { padding:12px 14px;border-bottom:1px solid #edf1f5;background:#fbfcfe; }.cliente-header { gap:8px;font-size:11px; }.cliente-header strong { color:#245d91; }.btn-cambiar-cliente { padding:6px 9px;background:#edf5fc;color:#2369a2;font-size:10px; }.btn-cambiar-cliente:hover { background:#dceefa; }
+#clienteDetalles { color:#8a98a7;font-size:10px; }#clienteDetalles p { margin:6px 0 0; }
+.ticket-items { max-height:none;min-height:80px;padding:10px 12px; }.ticket-vacio { display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 14px;color:#8593a3; }.ticket-vacio-icon { width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#f0f5fa;color:#82a0ba;font-size:19px; }.ticket-vacio strong { color:#4d6177;font-size:12px; }.ticket-vacio p { max-width:190px;margin:0;font-size:10px;line-height:1.5; }
+.ticket-item { padding:11px 10px;margin-bottom:8px;border:1px solid #e9eef4;border-radius:12px;background:#fff; }.ticket-item-info { margin-bottom:9px; }.ticket-item-nombre { color:#263d55;font-size:11px;line-height:1.4; }.ticket-item-details { display:block;margin-top:3px;color:#8795a5;font-size:10px; }.ticket-item-bottom { display:flex;align-items:center;gap:8px; }.ticket-item-controls { gap:9px;padding:3px 7px;border-color:#e5ebf1; }.ticket-item-controls button { width:25px;height:25px;background:#edf4fb;color:#246595;font-size:14px; }.ticket-item-controls>span { min-width:15px;color:#344b63;font-size:11px;font-weight:700;text-align:center; }.ticket-item-subtotal { margin-left:auto;color:#284763;font-size:11px;white-space:nowrap; }.btn-eliminar-item { width:27px;height:27px;flex:none;border-radius:8px;background:#fff1f0;color:#cf5a56; }
+.ticket-resumen { padding:12px 15px;background:#f8fafc;border-top:1px dashed #dbe4ec; }.resumen-item.total { padding-top:10px;border-top:0;color:#52677c;font-size:12px; }.resumen-item.total span:last-child { color:#145b9b;font-size:21px; }
+.opciones-venta { padding:0 15px 10px;border-bottom:1px solid #edf1f5; }.opcion-check { color:#596d82;font-size:11px; }.opcion-check input { accent-color:#1768aa; }.opciones-venta textarea { border-color:#dfe7ef!important;background:#fbfcfd;font-size:11px; }
+.acciones-venta { padding:12px 13px;gap:8px;background:#fff; }.acciones-venta button { min-height:41px;padding:9px 8px;border-radius:10px;font-size:11px; }.btn-guardar { background:#edf5fc;color:#24689e; }.btn-cobrar { grid-column:1/-1;min-height:47px!important;background:linear-gradient(100deg,#1176c3,#18a1b0);color:#fff;font-size:13px!important;box-shadow:0 6px 14px #137eae2b; }.btn-cobrar:hover { transform:translateY(-1px); }.btn-anular { background:#fff2f1;color:#bd514d; }
+.vendedor-info { padding:9px 12px;background:#fbfcfd;border-top:1px solid #edf1f5;color:#7f8fa0;font-size:10px; }.vendedor-info strong { color:#526d86; }
+.clientes-modal { max-width:490px; }.clientes-lista { max-height:52vh;padding:8px 17px; }.cliente-item { padding:12px;border-bottom:1px solid #edf1f5!important; }.cliente-item:hover { border-color:#b8d4eb; }.cliente-item-avatar { width:37px;height:37px;display:grid;place-items:center;flex:none;border-radius:11px;background:#edf5fc;color:#347db5; }.cliente-info h4 { color:#2b435b; }.cliente-info p { color:#8694a3; }
+.modal-content { border:1px solid #e5ebf2;border-radius:18px; }.modal-header { background:linear-gradient(110deg,#163b60,#1768aa); }.modal-acciones { gap:9px; }.btn-confirmar { background:linear-gradient(100deg,#1176c3,#18a1b0); }.cantidad-control button { background:linear-gradient(100deg,#1875ba,#288fc0); }
+.metodo-item { position:relative; }.metodo-item i { color:#7a91a8; }.metodo-item input:checked ~ span { border-color:#2b83bd;background:#edf7fd;color:#1768aa; }.metodo-item input:checked ~ i { color:#1768aa; }
+@media(max-width:1050px) { body { height:auto;min-height:100%;overflow:auto; }.ventas-container { height:auto;min-height:100%; }.ventas-body { flex-direction:column;overflow:visible; }.catalogo-panel { min-height:420px; }.productos-grid { max-height:480px; }.ticket-container { width:100%;min-width:0;height:auto;min-height:570px; }.ticket-items { max-height:380px; } }
+@media(max-width:700px) { .ventas-container { padding:9px;gap:9px; }.ventas-header { grid-template-columns:1fr 1fr;padding:12px; }.ventas-title { grid-column:1/-1; }.buscar-producto-wrap { grid-column:1/-1; }.ventas-header>button { justify-content:center; }.catalogo-panel { padding:11px;min-height:390px; }.productos-grid { grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(205px,auto);gap:8px; }.producto-card { min-height:205px; }.producto-img { height:100px; }.ticket-container { min-height:540px; }.ticket-header { padding:11px 12px; }.acciones-venta { grid-template-columns:1fr 1fr; }.ticket-item-bottom { gap:5px; } }
+.ticket-brand { min-height:66px;display:flex;align-items:center;justify-content:center;gap:11px;padding:8px 12px;background:#fff;border-bottom:1px solid #edf1f5; }
+.ticket-brand img { width:73px;height:48px;object-fit:contain;filter:grayscale(1) contrast(1.12); }
+.ticket-brand>div { display:flex;flex-direction:column;gap:3px; }
+.ticket-brand strong { color:#1c3856;font-size:12px;letter-spacing:.06em; }
+.ticket-brand span { color:#8a98a8;font-size:8px;font-weight:800;letter-spacing:.15em; }
+.ticket-header { min-height:48px; }
+.ticket-items { scroll-behavior:smooth; }
+.ticket-item { box-shadow:0 2px 7px #203a5307; }
+.ticket-resumen { background:linear-gradient(180deg,#f9fbfd,#f2f7fb); }
+.resumen-item.total { align-items:center; }
+.resumen-item.total span:last-child { font-size:23px; }
+@media(max-width:1050px) { .ticket-brand { min-height:72px; } }
+@media print {
+    .print-ticket-logo { width:50mm;height:auto;max-height:34mm;object-fit:contain;display:block;margin:0 auto 5mm;filter:grayscale(1) contrast(1.5); }
 }

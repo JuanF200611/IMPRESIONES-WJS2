@@ -1,0 +1,122 @@
+/* Interfaz del módulo de currículums; mantiene intactos los estilos de impresión. */
+body:has(#vista-crear) {
+  --cv-ink: #17243b;
+  --cv-muted: #65738a;
+  --cv-line: #e3e9f2;
+  --cv-blue: #1747a6;
+  --cv-aqua: #10a9c5;
+  padding: clamp(12px, 2.3vw, 28px);
+  color: var(--cv-ink);
+  background: radial-gradient(ellipse at 4% 0%, #e7f3ff 0, transparent 34%), #f3f6fb;
+}
+body:has(#vista-crear) .panel {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(16px, 2.2vw, 30px);
+  border: 1px solid rgba(217, 226, 239, .9);
+  border-radius: 20px;
+  box-shadow: 0 18px 48px rgba(24, 48, 87, .09);
+}
+body:has(#vista-crear) .submenu {
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 24px;
+  padding: 0 0 13px;
+  border-bottom: 1px solid var(--cv-line);
+}
+body:has(#vista-crear) .submenu button {
+  padding: 11px 16px;
+  color: var(--cv-muted);
+  border: 1px solid transparent;
+  border-radius: 11px;
+  transition: .18s ease;
+}
+body:has(#vista-crear) .submenu button:hover { color: var(--cv-blue); background: #f2f7ff; }
+body:has(#vista-crear) .submenu button.active {
+  color: #fff;
+  background: linear-gradient(135deg, #1747a6, #2369cc);
+  box-shadow: 0 6px 16px rgba(23, 71, 166, .2);
+}
+body:has(#vista-crear) .header { flex-wrap: wrap; gap: 12px; }
+body:has(#vista-crear) .header h1 { color: var(--cv-ink); font-size: clamp(21px, 2vw, 28px); letter-spacing: -.45px; }
+body:has(#vista-crear) #vista-crear > .header::before {
+  content: "PERFIL PROFESIONAL · WJS";
+  display: block;
+  flex-basis: 100%;
+  color: #72819a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+body:has(#vista-crear) .grid-2 { gap: 8px 18px; }
+body:has(#vista-crear) .form-group { min-width: 0; margin-bottom: 13px; }
+body:has(#vista-crear) .form-group label {
+  margin-bottom: 7px;
+  color: #45536a;
+  font-size: 11px;
+  letter-spacing: .45px;
+}
+body:has(#vista-crear) .form-group input,
+body:has(#vista-crear) .form-group select,
+body:has(#vista-crear) .form-group textarea,
+body:has(#vista-crear) .buscador-tabla {
+  min-height: 43px;
+  padding: 10px 12px;
+  color: var(--cv-ink);
+  border: 1px solid #d8e1ed;
+  border-radius: 10px;
+  background: #fbfcfe;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+body:has(#vista-crear) .form-group input:focus,
+body:has(#vista-crear) .form-group select:focus,
+body:has(#vista-crear) .form-group textarea:focus,
+body:has(#vista-crear) .buscador-tabla:focus {
+  border-color: #4d83d7;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(77, 131, 215, .13);
+}
+body:has(#vista-crear) .form-group small { display: block; margin-top: 6px; color: var(--cv-muted); line-height: 1.45; }
+body:has(#vista-crear) #vista-crear > div[style*="background: #e0f2fe"] {
+  padding: 18px !important;
+  border: 1px solid #c8e4f5 !important;
+  border-left: 4px solid var(--cv-aqua) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #f2faff, #e9f5ff) !important;
+}
+body:has(#vista-crear) #vista-crear > div[style*="background: #e0f2fe"] h4 { font-size: 15px; }
+body:has(#vista-crear) #vista-crear > div[style*="background: #e0f2fe"] p { font-size: 13px !important; }
+body:has(#vista-crear) .btn-primary,
+body:has(#vista-crear) .btn-secondary,
+body:has(#vista-crear) .btn-add { min-height: 42px; border-radius: 10px; transition: transform .15s ease, box-shadow .15s ease; }
+body:has(#vista-crear) .btn-primary:hover,
+body:has(#vista-crear) .btn-secondary:hover,
+body:has(#vista-crear) .btn-add:hover { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(23, 71, 166, .16); }
+body:has(#vista-crear) .btn-add { background: #eaf7f3; color: #087b5c; border: 1px dashed #91d3bd; }
+body:has(#vista-crear) .box-dinamico { padding: 17px; border: 1px solid var(--cv-line); border-radius: 13px; background: #fbfcff; }
+body:has(#vista-crear) .upload-box { min-height: 116px; display: grid; place-content: center; gap: 7px; border: 1px dashed #b8c9df; border-radius: 13px; background: #f8fbff; }
+body:has(#vista-crear) .upload-box:hover { border-color: #5f91dd; background: #f1f7ff; }
+body:has(#vista-crear) .cv-preview-container { padding: clamp(12px, 2vw, 28px); border: 1px solid #d6dfec; background: #e8edf5; box-shadow: inset 0 0 0 1px #fff; }
+body:has(#vista-crear) #vista-guardados .header { align-items: center; }
+body:has(#vista-crear) #vista-guardados .buscador-tabla { width: min(100%, 360px); margin: 0; }
+body:has(#vista-crear) #vista-guardados { overflow-x: auto; }
+body:has(#vista-crear) .tabla-guardados { min-width: 720px; margin-top: 8px; border-collapse: separate; border-spacing: 0; overflow: hidden; border: 1px solid var(--cv-line); border-radius: 13px; }
+body:has(#vista-crear) .tabla-guardados th { padding: 13px 14px; color: #52617a; background: #f3f6fb; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; }
+body:has(#vista-crear) .tabla-guardados td { padding: 13px 14px; border-bottom: 1px solid #edf1f6; color: #344258; }
+body:has(#vista-crear) .tabla-guardados tbody tr:hover { background: #f8fbff; }
+body:has(#vista-crear) .modal { background: rgba(15, 27, 47, .62); backdrop-filter: blur(4px); }
+body:has(#vista-crear) .modal > div:not(.modal-actions) { border: 1px solid #e2e8f0; border-radius: 18px !important; box-shadow: 0 24px 70px rgba(10, 23, 44, .24); }
+@media (max-width: 720px) {
+  body:has(#vista-crear) { padding: 9px; }
+  body:has(#vista-crear) .panel { padding: 14px; border-radius: 14px; }
+  body:has(#vista-crear) .submenu { gap: 5px; }
+  body:has(#vista-crear) .submenu button { flex: 1; padding: 10px 8px; font-size: 12px; }
+  body:has(#vista-crear) .grid-2 { grid-template-columns: 1fr; gap: 0; }
+  body:has(#vista-crear) #vista-crear > .header { align-items: stretch; }
+  body:has(#vista-crear) #vista-crear > .header .btn-secondary { width: 100%; }
+  body:has(#vista-crear) #vista-crear .header[style] { align-items: stretch !important; flex-direction: column; }
+  body:has(#vista-crear) #vista-crear .header[style] button { width: 100%; }
+  body:has(#vista-crear) .cv-preview-container { align-items: flex-start; overflow-x: auto; }
+  body:has(#vista-crear) .modal-actions { position: sticky; top: 8px; right: auto; justify-content: flex-end; }
+}

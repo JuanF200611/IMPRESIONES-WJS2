@@ -15,6 +15,10 @@
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <!-- jspdf para crear PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="css/wjs-polish.css">
+    <link rel="stylesheet" href="css/inventario-modern.css">
+    <link rel="stylesheet" href="css/servicios-publicos.css">
+    <link rel="stylesheet" href="css/admin-layout.css">
 </head>
 <body>
 
@@ -22,64 +26,58 @@
 
     <!-- SIDEBAR - Menú que se puede ocultar/expandir -->
     <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" onclick="cargar('inicio')" aria-label="Ir al inicio">
+            <span class="brand-logo"><img src="ICONOS/LOGO.JPG" alt="WJS"></span>
+            <span class="brand-copy"><strong>WJS</strong><small>IMPRESIONES Y PAPELERÍA</small></span>
+        </a>
         <div class="user-box">
-            <div class="avatar">
+            <div class="avatar user-avatar-menu">
                 <img src="ICONOS/user-default.png" alt="Usuario" id="avatarImg" onerror="this.src='https://ui-avatars.com/api/?name=Usuario&background=7f00ff&color=fff'">
             </div>
-            <h3 id="nombreUsuario">Cargando...</h3>
-            <span id="rolUsuario">Cargando...</span>
+            <div class="user-menu-copy"><h3 id="nombreUsuario">Cargando...</h3><span id="rolUsuario">Cargando...</span></div>
         </div>
 
         <nav class="menu">
-            <a onclick="cargar('inicio')" class="active">
-                <i class="fa-solid fa-house"></i> 
-                <span>Inicio</span>
+            <a onclick="cargar('inicio')" class="active" title="Inicio">
+                <i class="fa-solid fa-house"></i><span>Inicio</span>
             </a>
-            <a onclick="cargar('ventas')">
-                <i class="fa-solid fa-cash-register"></i> 
-                <span>Ventas</span>
+            <div class="menu-section-title"><span>OPERACIONES</span></div>
+            <a onclick="cargar('ventas')" title="Ventas">
+                <i class="fa-solid fa-cash-register"></i><span>Ventas</span>
             </a>
-            <a onclick="cargar('pedidos')">
-                <i class="fa-solid fa-clipboard-list"></i> 
-                <span>Pedidos Pendientes</span>
+            <a onclick="cargar('pedidos')" title="Pedidos pendientes">
+                <i class="fa-solid fa-clipboard-list"></i><span>Pedidos</span>
                 <span class="badge-novedad" id="pedidosBadge">0</span>
             </a>
-            <a onclick="cargar('crearCV')">
-                <i class="fa-solid fa-file-circle-plus"></i> 
-                <span>Crear Curriculum</span>
+            <a onclick="cargar('inventario')" title="Inventario">
+                <i class="fa-solid fa-boxes-stacked"></i><span>Inventario</span>
             </a>
-            <a onclick="cargar('consultarCV')">
-                <i class="fa-solid fa-magnifying-glass"></i> 
-                <span>Consultar Curriculum</span>
+            <a onclick="cargar('reportes')" title="Reportes">
+                <i class="fa-solid fa-chart-pie"></i><span>Reportes</span>
             </a>
-            <a onclick="cargar('servicios')">
-                <i class="fa-solid fa-bolt"></i> 
-                <span>Servicios Públicos</span>
+            <div class="menu-section-title"><span>CURRÍCULUMS</span></div>
+            <a onclick="cargar('crearCV')" title="Crear currículum">
+                <i class="fa-solid fa-file-circle-plus"></i><span>Crear currículum</span>
             </a>
-            <a onclick="cargar('cuentas')">
-                <i class="fa-solid fa-envelope"></i> 
-                <span>Creación de Cuentas Digitales</span>
+            <a onclick="cargar('guardadosCV')" title="Currículums guardados">
+                <i class="fa-solid fa-folder-open"></i><span>CV guardados</span>
             </a>
-            <a onclick="cargar('fundacion')">
-                <i class="fa-solid fa-hand-holding-heart"></i> 
-                <span>Gestión de Fundación</span>
+            <div class="menu-section-title"><span>OTROS SERVICIOS</span></div>
+            <a onclick="cargar('servicios')" title="Servicios públicos">
+                <i class="fa-solid fa-bolt"></i><span>Servicios públicos</span>
             </a>
-            <hr>
-            <a onclick="cargar('inventario')">
-                <i class="fa-solid fa-boxes"></i> 
-                <span>Inventario</span>
+            <a onclick="cargar('cuentas')" title="Cuentas digitales">
+                <i class="fa-solid fa-envelope"></i><span>Cuentas digitales</span>
             </a>
-            <a onclick="cargar('reportes')">
-                <i class="fa-solid fa-chart-line"></i> 
-                <span>Reportes</span>
+            <a onclick="cargar('sitioPublico')" title="Página web pública">
+                <i class="fa-solid fa-globe"></i><span>Página web</span>
             </a>
-            <a onclick="cargar('usuarios')">
-                <i class="fa-solid fa-users"></i> 
-                <span>Crear Usuarios</span>
+            <div class="menu-section-title"><span>ADMINISTRACIÓN</span></div>
+            <a onclick="cargar('usuarios')" title="Usuarios">
+                <i class="fa-solid fa-users"></i><span>Usuarios</span>
             </a>
-            <a class="logout" onclick="salir()">
-                <i class="fa-solid fa-right-from-bracket"></i> 
-                <span>Salir</span>
+            <a class="logout" onclick="salir()" title="Cerrar sesión">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Cerrar sesión</span>
             </a>
         </nav>
     </aside>
@@ -97,7 +95,13 @@
                     <i class="fa-regular fa-bell"></i>
                     <span class="notificacion-badge" id="notificacionBadge">0</span>
                 </div>
-                <div class="fecha-actual" id="fechaActual"></div>
+                <button class="whatsapp-topbar" onclick="abrirCentroWhatsApp()" title="Centro WhatsApp" aria-label="Centro WhatsApp">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </button>
+                <div class="fecha-actual" id="fechaActual" aria-label="Fecha y hora actual">
+                    <span id="fechaTexto"></span>
+                    <time id="horaActual"></time>
+                </div>
             </div>
         </header>
 
@@ -109,6 +113,17 @@
         </section>
     </main>
 
+</div>
+
+<div class="wa-modal hidden" id="waModal" role="dialog" aria-modal="true" aria-labelledby="waTitle">
+    <div class="wa-card">
+        <header><div><span class="wa-kicker">CENTRO DE MENSAJES</span><h2 id="waTitle"><i class="fa-brands fa-whatsapp"></i> WhatsApp</h2></div><button class="wa-close" onclick="cerrarCentroWhatsApp()" aria-label="Cerrar">&times;</button></header>
+        <p class="wa-note">Desde aquí puedes preparar avisos de pedidos. Para ver y responder conversaciones dentro del sistema hay que conectar WhatsApp Business Platform; esa conexión todavía no está configurada. Este botón abre WhatsApp en otra pestaña.</p>
+        <label for="waCliente">Cliente</label><select id="waCliente" onchange="seleccionarClienteWhatsApp()"><option value="">Seleccionar cliente…</option></select>
+        <label for="waTelefono">Número con código de país</label><input id="waTelefono" type="tel" placeholder="18095551234">
+        <label for="waMensaje">Mensaje</label><textarea id="waMensaje" rows="5" placeholder="Escribe tu mensaje…"></textarea>
+        <div class="wa-footer"><span id="waEstado">Los mensajes no se envían hasta que confirmes en WhatsApp.</span><button class="wa-send" onclick="enviarWhatsApp()"><i class="fa-brands fa-whatsapp"></i> Abrir conversación</button></div>
+    </div>
 </div>
 
 <!-- OVERLAY para cerrar menú en móvil -->

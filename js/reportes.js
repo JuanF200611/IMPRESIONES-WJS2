@@ -8,12 +8,12 @@ import {
 
 // Configuración de Firebase
 const firebaseConfig = {
-  apiKey: "AIzaSyB3xTYP7wKgvFvySX8ZkHqm0Tly8y4LcM4",
-  authDomain: "imprecioneswjs.firebaseapp.com",
-  databaseURL: "https://imprecioneswjs-default-rtdb.firebaseio.com",
-  projectId: "imprecioneswjs",
-  storageBucket: "imprecioneswjs.appspot.com",
-  appId: "1:923402098800:web:ef57d1e1bf1fdd758a3cb5"
+  apiKey: "AIzaSyC9-5mcCjKBKqxoofErdVZvxu9EotmyBjQ",
+  authDomain: "papeleriawjs-500ef.firebaseapp.com",
+  databaseURL: "https://papeleriawjs-500ef-default-rtdb.firebaseio.com",
+  projectId: "papeleriawjs-500ef",
+  storageBucket: "papeleriawjs-500ef.firebasestorage.app",
+  appId: "1:928945093419:web:7ec6866851f853bca1a36e"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -996,6 +996,12 @@ function imprimirReportePersonalizado() {
             }
         </style>
     `;
+
+    if (window.wjsPrinter) {
+        const htmlImpresion = `<!doctype html><html><head><meta charset="utf-8"><title>Reporte de ventas</title>${estiloTicket}</head><body><pre>${ticket}</pre></body></html>`;
+        window.wjsPrinter.print('reporte', htmlImpresion, 'Reporte de ventas');
+        return;
+    }
     
     const iframe = document.createElement('iframe');
     iframe.style.position = 'absolute';

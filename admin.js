@@ -14,12 +14,12 @@ let productoSeleccionadoEtiqueta = null;
 
 // ================= CONFIGURACIÓN FIREBASE =================
 const firebaseConfig = {
-    apiKey: "AIzaSyB3xTYP7wKgvFvySX8ZkHqm0Tly8y4LcM4",
-    authDomain: "imprecioneswjs.firebaseapp.com",
-    databaseURL: "https://imprecioneswjs-default-rtdb.firebaseio.com",
-    projectId: "imprecioneswjs",
-    storageBucket: "imprecioneswjs.appspot.com",
-    appId: "1:923402098800:web:ef57d1e1bf1fdd758a3cb5"
+    apiKey: "AIzaSyC9-5mcCjKBKqxoofErdVZvxu9EotmyBjQ",
+    authDomain: "papeleriawjs-500ef.firebaseapp.com",
+    databaseURL: "https://papeleriawjs-500ef-default-rtdb.firebaseio.com",
+    projectId: "papeleriawjs-500ef",
+    storageBucket: "papeleriawjs-500ef.firebasestorage.app",
+    appId: "1:928945093419:web:7ec6866851f853bca1a36e"
 };
 
 // ================= FUNCIONES DEL MENÚ =================
@@ -35,6 +35,14 @@ function toggleMenu() {
     
     if (!sidebar) {
         console.log("Sidebar no encontrado");
+        return;
+    }
+
+    if (window.innerWidth <= 768) {
+        sidebar.classList.toggle("active");
+        const overlay = document.getElementById("overlay");
+        if (overlay) overlay.classList.toggle("active", sidebar.classList.contains("active"));
+        if (menuBtn) menuBtn.setAttribute('aria-expanded', sidebar.classList.contains('active') ? 'true' : 'false');
         return;
     }
     
@@ -64,6 +72,7 @@ function toggleMenu() {
     // Guardar estado en localStorage
     const isHidden = sidebar.classList.contains("hidden");
     localStorage.setItem('menuOculto', isHidden);
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
 }
 
 /* =======================
@@ -78,7 +87,8 @@ function inicializarMenu() {
     if (!sidebar) return;
     
     // Recuperar preferencia guardada
-    const menuOculto = localStorage.getItem('menuOculto') === 'true';
+    const preferenciaMenu = localStorage.getItem('menuOculto');
+    const menuOculto = preferenciaMenu === null ? window.innerWidth > 768 : preferenciaMenu === 'true';
     
     if (menuOculto) {
         sidebar.classList.add("hidden");
@@ -142,15 +152,91 @@ function generarIdProducto() {
 function actualizarFecha() {
     const fechaElement = document.getElementById('fechaActual');
     if (fechaElement) {
-        const fecha = new Date();
-        const opciones = { 
-            weekday: 'long', 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
+        const refrescar = () => {
+            const ahora = new Date();
+            const fechaTexto = document.getElementById('fechaTexto');
+            const horaTexto = document.getElementById('horaActual');
+            const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const fecha = window.innerWidth <= 420
+                ? ahora.toLocaleDateString('es-DO', { day: '2-digit', month: 'short' })
+                : ahora.toLocaleDateString('es-DO', opcionesFecha);
+            const hora = ahora.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (fechaTexto && horaTexto) {
+                fechaTexto.textContent = fecha;
+                horaTexto.textContent = hora;
+            } else {
+                fechaElement.textContent = fecha + ' · ' + hora;
+            }
         };
-        fechaElement.textContent = fecha.toLocaleDateString('es-DO', opciones);
+        refrescar();
+        if (!window.wjsRelojIntervalo) window.wjsRelojIntervalo = setInterval(refrescar, 1_000);
     }
+}
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+}
+
+async function cargarResumenDashboard() {
+    const stats = document.getElementById('dashboardStats');
+    const orders = document.getElementById('dashboardOrders');
+    try {
+        await iniciarFirebase();
+        const { ref, get } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js');
+        const paths = ['inventario', 'ventas', 'pedidosPendientes', 'curriculums', 'usuarios/clientes'];
+        const snaps = await Promise.all(paths.map(path => get(ref(db, path))));
+        const values = snaps.map(s => s.exists() ? s.val() : {});
+        const count = v => Object.keys(v || {}).length;
+        const today = new Date().toDateString();
+        const todaysSales = Object.values(values[1]).filter(v => {
+            const d = v.fecha || v.fechaVenta || v.timestamp;
+            return d && new Date(d).toDateString() === today;
+        });
+        const salesTotal = todaysSales.reduce((sum, v) => sum + Number(v.total || v.totalVenta || v.monto || 0), 0);
+        const openOrders = Object.entries(values[2]).filter(([, v]) => !['completado','entregado'].includes(v.estado));
+        stats.innerHTML = [
+            ['fa-boxes-stacked','Inventario',count(values[0]),'productos registrados','blue'],
+            ['fa-cash-register','Ventas de hoy',todaysSales.length,`RD$ ${salesTotal.toLocaleString('es-DO',{minimumFractionDigits:2})}`,'cyan'],
+            ['fa-clipboard-list','Pedidos pendientes',openOrders.length,'por atender','amber'],
+            ['fa-file-lines','Currículums',count(values[3]),'guardados en el sistema','violet'],
+            ['fa-users','Clientes',count(values[4]),'registrados','green']
+        ].map(([icon,title,value,detail,color]) => `<article class="dashboard-stat ${color}"><span class="stat-icon"><i class="fa-solid ${icon}"></i></span><div><small>${title}</small><strong>${value}</strong><span>${detail}</span></div></article>`).join('');
+        const latest = openOrders.slice(0,5);
+        orders.innerHTML = latest.length ? latest.map(([id,o]) => `<div class="order-row"><span class="order-dot"></span><div><b>${escapeHtml(o.cliente?.nombre || o.clienteNombre || 'Cliente')}</b><small>Pedido #${escapeHtml(id.slice(0,8))} · ${escapeHtml(o.estado || 'pendiente')}</small></div><span class="order-amount">RD$ ${Number(o.total || 0).toLocaleString('es-DO',{minimumFractionDigits:2})}</span></div>`).join('') : '<div class="dashboard-empty"><i class="fa-regular fa-circle-check"></i><span>No hay pedidos pendientes</span></div>';
+    } catch (error) {
+        stats.innerHTML = '<div class="dashboard-error">No se pudo cargar el resumen. Revisa la conexión con Firebase.</div>';
+        orders.textContent = error.message;
+    }
+}
+
+async function abrirCentroWhatsApp() {
+    document.getElementById('waModal')?.classList.remove('hidden');
+    try {
+        await iniciarFirebase();
+        const { ref, get } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js');
+        const snap = await get(ref(db, 'usuarios/clientes'));
+        const select = document.getElementById('waCliente');
+        select.innerHTML = '<option value="">Seleccionar cliente…</option>';
+        if (snap.exists()) Object.entries(snap.val()).forEach(([id,u]) => {
+            const phone = u.whatsapp || u.telefono || u.celular || '';
+            const option = document.createElement('option');
+            option.value = id; option.dataset.phone = phone; option.textContent = `${u.nombre || id}${phone ? ` · ${phone}` : ''}`;
+            select.appendChild(option);
+        });
+    } catch (e) { document.getElementById('waEstado').textContent = 'No se pudieron cargar los clientes. Puedes escribir el número manualmente.'; }
+}
+
+function cerrarCentroWhatsApp() { document.getElementById('waModal')?.classList.add('hidden'); }
+function seleccionarClienteWhatsApp() {
+    const option = document.getElementById('waCliente').selectedOptions[0];
+    if (option?.dataset.phone) document.getElementById('waTelefono').value = option.dataset.phone;
+}
+function enviarWhatsApp() {
+    const numero = document.getElementById('waTelefono').value.replace(/\D/g, '');
+    const mensaje = document.getElementById('waMensaje').value.trim();
+    if (numero.length < 10) return alert('Escribe el número con código de país, por ejemplo 18095551234.');
+    if (!mensaje) return alert('Escribe el mensaje antes de continuar.');
+    window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
 }
 
 /* =======================
@@ -227,36 +313,17 @@ function eliminarImagenPrevisualizacion() {
 async function cargar(seccion) {
     const content = document.getElementById("content");
     if (!content) return;
+    document.querySelectorAll('.menu > a[onclick^="cargar("]').forEach(a => a.classList.toggle('active', a.getAttribute('onclick') === `cargar('${seccion}')`));
+    if (window.innerWidth <= 768) cerrarMenuMovil();
 
     switch (seccion) {
         case "inicio":
-            const nombre = sessionStorage.getItem('nombreUsuario') || 'Usuario';
-            const rol = sessionStorage.getItem('rolUsuario') || 'Administrador';
             content.innerHTML = `
-                <h1>Bienvenido <span style="color:#7f00ff">${nombre}</span> 👋</h1>
-                <p>Rol: ${rol}</p>
-                <p>Seleccione una opción del menú para comenzar</p>
-                <div style="margin-top:30px; padding:20px; background:#f8f9fa; border-radius:12px;">
-                    <h3>📊 Resumen del Sistema</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
-                        <div style="background: white; padding: 15px; border-radius: 8px; text-align: center;">
-                            <i class="fa-solid fa-boxes" style="font-size: 30px; color: #7f00ff;"></i>
-                            <h4>Inventario</h4>
-                            <p>Gestiona productos y stock</p>
-                        </div>
-                        <div style="background: white; padding: 15px; border-radius: 8px; text-align: center;">
-                            <i class="fa-solid fa-cash-register" style="font-size: 30px; color: #00c6ff;"></i>
-                            <h4>Ventas</h4>
-                            <p>Registra ventas y facturación</p>
-                        </div>
-                        <div style="background: white; padding: 15px; border-radius: 8px; text-align: center;">
-                            <i class="fa-solid fa-clipboard-list" style="font-size: 30px; color: #ff0066;"></i>
-                            <h4>Pedidos</h4>
-                            <p id="resumenPedidos">${pedidosPendientes.length} pedidos pendientes</p>
-                        </div>
-                    </div>
-                </div>
+                <div class="home-hero"><div><span class="home-eyebrow">PAPELERÍA WJS · PANEL DE CONTROL</span><h1>Hola, ${escapeHtml(sessionStorage.getItem('nombreUsuario') || 'equipo')} 👋</h1><p>Este es el resumen de tu operación de hoy.</p></div><div class="home-date"><i class="fa-regular fa-calendar"></i> ${new Date().toLocaleDateString('es-DO', { weekday:'long', day:'numeric', month:'long' })}</div></div>
+                <div class="dashboard-stats" id="dashboardStats"><div class="dashboard-stat loading">Cargando resumen…</div></div>
+                <div class="dashboard-lower"><section class="dashboard-panel"><div class="dashboard-panel-head"><div><span class="home-eyebrow">ACCESO RÁPIDO</span><h2>¿Qué necesitas hacer?</h2></div></div><div class="quick-actions"><button onclick="cargar('ventas')"><i class="fa-solid fa-cash-register"></i><span><b>Registrar venta</b><small>Ir al punto de venta</small></span><i class="fa-solid fa-arrow-right"></i></button><button onclick="cargar('inventario')"><i class="fa-solid fa-boxes-stacked"></i><span><b>Ver inventario</b><small>Productos y existencias</small></span><i class="fa-solid fa-arrow-right"></i></button><button onclick="cargar('crearCV')"><i class="fa-solid fa-file-circle-plus"></i><span><b>Crear currículum</b><small>Preparar un CV para un cliente</small></span><i class="fa-solid fa-arrow-right"></i></button><button onclick="abrirCentroWhatsApp()"><i class="fa-brands fa-whatsapp"></i><span><b>WhatsApp</b><small>Preparar un mensaje</small></span><i class="fa-solid fa-arrow-right"></i></button></div></section><section class="dashboard-panel dashboard-orders"><div class="dashboard-panel-head"><div><span class="home-eyebrow">OPERACIÓN</span><h2>Pedidos pendientes</h2></div><button class="dashboard-link" onclick="cargar('pedidos')">Ver pedidos <i class="fa-solid fa-arrow-right"></i></button></div><div id="dashboardOrders">Cargando pedidos…</div></section></div>
             `;
+            cargarResumenDashboard();
             break;
 
         case "inventario":
@@ -277,13 +344,14 @@ async function cargar(seccion) {
                             <input type="number" id="precioVenta" placeholder="Precio de Venta *" step="0.01" min="0" required>
                             
                             <div class="imagen-container">
-                                <label>URL de la Imagen</label>
-                                <input type="text" id="imagenProducto" placeholder="https://ejemplo.com/imagen.jpg">
+                                <label>Imagen del producto</label>
+                                <input type="file" id="archivoImagenProducto" accept="image/*" onchange="subirImagenProducto(this.files[0])">
+                                <input type="url" id="imagenProducto" placeholder="La URL de Cloudinary aparecerá aquí" aria-label="URL de imagen Cloudinary">
                                 <div id="previewContainer" style="display: none; margin-top: 10px;">
                                     <img id="previewImagen" style="max-width: 100px; max-height: 100px; border-radius: 8px; border: 2px solid #7f00ff;">
                                     <button type="button" onclick="eliminarImagenPrevisualizacion()" style="margin-left: 10px; padding: 5px 10px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">✖ Eliminar</button>
                                 </div>
-                                <small style="color: #666; display: block; margin-top: 5px;">Pega el link directo de la imagen (http:// o https://)</small>
+                                <small style="color: #666; display: block; margin-top: 5px;">La imagen se sube y optimiza en Cloudinary.</small>
                             </div>
                             
                             <select id="categoriaProducto">
@@ -362,15 +430,6 @@ async function cargar(seccion) {
             `;
             break;
 
-        case "fundacion":
-            content.innerHTML = `
-                <iframe 
-                    src="fundacion.html?nocache=${Date.now()}" 
-                    style="width:100%; height:90vh; border:none;">
-                </iframe>
-            `;
-            break;
-            
         case "usuarios":
             content.innerHTML = `
                 <iframe 
@@ -381,127 +440,100 @@ async function cargar(seccion) {
             break;
 
         case "crearCV":
-            try {
-                const response = await fetch("cv-form.html");
-                const html = await response.text();
-                content.innerHTML = html;
-
-                if (!document.getElementById("cv-css")) {
-                    const link = document.createElement("link");
-                    link.id = "cv-css";
-                    link.rel = "stylesheet";
-                    link.href = "cv-form.css";
-                    document.head.appendChild(link);
-                }
-
-                if (!document.getElementById("cv-js")) {
-                    const script = document.createElement("script");
-                    script.id = "cv-js";
-                    script.src = "cv-form.js";
-                    document.body.appendChild(script);
-                }
-            } catch (err) {
-                content.innerHTML = "<p>Error cargando el formulario</p>";
-                console.error(err);
-            }
+            content.innerHTML = `<iframe class="module-frame" src="curriculum.html?mode=crear&v=${Date.now()}" title="Crear currículum"></iframe>`;
             break;
 
-        case "consultarCV":
-            try {
-                const response = await fetch("consultar-cv.html");
-                const html = await response.text();
-                content.innerHTML = html;
+        case "guardadosCV":
+            content.innerHTML = `<iframe class="module-frame" src="curriculum.html?mode=guardados&v=${Date.now()}" title="Currículums guardados"></iframe>`;
+            break;
 
-                if (!document.getElementById("consultar-css")) {
-                    const link = document.createElement("link");
-                    link.id = "consultar-css";
-                    link.rel = "stylesheet";
-                    link.href = "consultar-cv.css";
-                    document.head.appendChild(link);
-                }
-
-                if (!document.getElementById("consultar-js")) {
-                    const script = document.createElement("script");
-                    script.id = "consultar-js";
-                    script.src = "consultar-cv.js";
-                    document.body.appendChild(script);
-                }
-            } catch (err) {
-                content.innerHTML = "<p>Error cargando consulta</p>";
-                console.error(err);
-            }
+        case "sitioPublico":
+            content.innerHTML = `<iframe class="module-frame" src="index.html?admin=1&v=${Date.now()}" title="Página pública de Papelería WJS"></iframe>`;
             break;
 
         case "servicios":
             content.innerHTML = `
-                <h1>Servicios Públicos</h1>
-
-                <div class="cards">
-                    <div class="card" onclick="abrirServicio('basico')">
-                        <img src="ICONOS/educacion.png" onerror="this.src='https://via.placeholder.com/60x60?text=Educacion'">
-                        <h3>Certificado Nivel Básico / Medio</h3>
-                        <p>Ministerio de Educación</p>
+                <section class="servicios-page">
+                    <header class="servicios-hero">
+                        <span class="servicios-kicker">ACCESOS OFICIALES</span>
+                        <h1><i class="fa-solid fa-building-columns"></i> Servicios públicos</h1>
+                        <p>Abre portales oficiales para consultar certificados y realizar tus trámites.</p>
+                    </header>
+                    <div class="servicios-grid">
+                        <article class="servicio-card">
+                            <div class="servicio-brand"><img src="ICONOS/educacion.png" alt="Ministerio de Educación"></div>
+                            <span class="servicio-tag">EDUCACIÓN</span>
+                            <h2>Certificados de estudios</h2>
+                            <p>Consulta la certificación provisional y los certificados de nivel básico y medio.</p>
+                            <button type="button" onclick="abrirServicio('basico')">Abrir portal <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                        </article>
+                        <article class="servicio-card">
+                            <div class="servicio-brand"><img src="ICONOS/infotep.png" alt="INFOTEP"></div>
+                            <span class="servicio-tag">FORMACIÓN TÉCNICA</span>
+                            <h2>Certificados INFOTEP</h2>
+                            <p>Busca y consulta certificados emitidos por el Instituto Nacional de Formación Técnico Profesional.</p>
+                            <button type="button" onclick="abrirServicio('infotep')">Abrir portal <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                        </article>
+                        <article class="servicio-card">
+                            <div class="servicio-brand"><img src="ICONOS/justicia.png" alt="Ministerio Público"></div>
+                            <span class="servicio-tag">MINISTERIO PÚBLICO</span>
+                            <h2>Certificado de buena conducta</h2>
+                            <p>Accede al portal de certificación de no antecedentes penales del Ministerio Público.</p>
+                            <button type="button" onclick="abrirServicio('conducta')">Abrir portal <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                        </article>
                     </div>
-
-                    <div class="card" onclick="abrirServicio('infotep')">
-                        <img src="ICONOS/infotep.png" onerror="this.src='https://via.placeholder.com/60x60?text=INFOTEP'">
-                        <h3>Certificados INFOTEP</h3>
-                        <p>INFOTEP</p>
-                    </div>
-
-                    <div class="card" onclick="abrirServicio('conducta')">
-                        <img src="ICONOS/justicia.png" onerror="this.src='https://via.placeholder.com/60x60?text=Justicia'">
-                        <h3>Buena Conducta</h3>
-                        <p>Ministerio Público</p>
-                    </div>
-                </div>
-
-                <div id="visor" class="visor hidden">
-                    <div class="visor-header">
-                        <button onclick="volverServicios()">⬅ Regresar</button>
-                    </div>
-                    <iframe id="frame"></iframe>
-                </div>
+                    <p class="servicios-help"><i class="fa-solid fa-circle-info"></i> Los portales se abren en una pestaña nueva y pueden solicitar datos directamente en el sitio oficial.</p>
+                </section>
             `;
             break;
 
         case "cuentas":
             content.innerHTML = `
-                <h1>Cuentas Digitales</h1>
-                <p>Creación y acceso a cuentas digitales</p>
-
-                <div class="cards">
-                    <div class="card" onclick="abrirCuenta('google')">
-                        <img src="ICONOS/google.png" onerror="this.src='https://via.placeholder.com/60x60?text=Google'">
-                        <h3>Cuenta Google</h3>
-                        <p>Gmail · YouTube · Drive</p>
+                <section class="servicios-page cuentas-page">
+                    <header class="servicios-hero">
+                        <span class="servicios-kicker">REGISTRO Y ACCESO</span>
+                        <h1><i class="fa-solid fa-user-plus"></i> Cuentas digitales</h1>
+                        <p>Elige una plataforma para crear una cuenta o acceder a sus opciones oficiales.</p>
+                    </header>
+                    <div class="servicios-grid cuentas-grid">
+                        <article class="servicio-card cuenta-google">
+                            <div class="servicio-brand"><i class="fa-brands fa-google"></i></div>
+                            <span class="servicio-tag">CORREO Y SERVICIOS</span>
+                            <h2>Cuenta Google</h2>
+                            <p>Acceso a Gmail, YouTube, Drive y otros servicios de Google.</p>
+                            <button type="button" onclick="abrirCuenta('google')">Crear cuenta <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                        </article>
+                        <article class="servicio-card cuenta-apple">
+                            <div class="servicio-brand"><i class="fa-brands fa-apple"></i></div>
+                            <span class="servicio-tag">APPLE</span>
+                            <h2>Cuenta Apple</h2>
+                            <p>Administra tu cuenta Apple para iCloud, App Store y dispositivos.</p>
+                            <button type="button" onclick="abrirCuenta('apple')">Abrir Apple Account <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                        </article>
+                        <article class="servicio-card cuenta-facebook">
+                            <div class="servicio-brand"><i class="fa-brands fa-facebook-f"></i></div>
+                            <span class="servicio-tag">RED SOCIAL</span>
+                            <h2>Facebook</h2>
+                            <p>Abre la página oficial para registrarte o entrar a tu cuenta.</p>
+                            <button type="button" onclick="abrirCuenta('facebook')">Crear cuenta <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                        </article>
+                        <article class="servicio-card cuenta-instagram">
+                            <div class="servicio-brand"><i class="fa-brands fa-instagram"></i></div>
+                            <span class="servicio-tag">RED SOCIAL</span>
+                            <h2>Instagram</h2>
+                            <p>Abre Instagram para crear una cuenta o iniciar sesión.</p>
+                            <button type="button" onclick="abrirCuenta('instagram')">Abrir Instagram <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                        </article>
+                        <article class="servicio-card cuenta-tiktok">
+                            <div class="servicio-brand"><i class="fa-brands fa-tiktok"></i></div>
+                            <span class="servicio-tag">VIDEOS Y CREADORES</span>
+                            <h2>TikTok</h2>
+                            <p>Regístrate o accede a TikTok desde su página oficial.</p>
+                            <button type="button" onclick="abrirCuenta('tiktok')">Crear cuenta <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                        </article>
                     </div>
-
-                    <div class="card" onclick="abrirCuenta('apple')">
-                        <img src="ICONOS/apple.png" onerror="this.src='https://via.placeholder.com/60x60?text=Apple'">
-                        <h3>Apple ID</h3>
-                        <p>iCloud · App Store</p>
-                    </div>
-
-                    <div class="card" onclick="abrirCuenta('facebook')">
-                        <img src="ICONOS/facebook.png" onerror="this.src='https://via.placeholder.com/60x60?text=Facebook'">
-                        <h3>Facebook</h3>
-                        <p>Red Social</p>
-                    </div>
-
-                    <div class="card" onclick="abrirCuenta('tiktok')">
-                        <img src="ICONOS/tiktok.png" onerror="this.src='https://via.placeholder.com/60x60?text=TikTok'">
-                        <h3>TikTok</h3>
-                        <p>Cuenta de video</p>
-                    </div>
-                </div>
-
-                <div id="visor" class="visor hidden">
-                    <div class="visor-header">
-                        <button onclick="volverCuentas()">⬅ Regresar</button>
-                    </div>
-                    <iframe id="frame"></iframe>
-                </div>
+                    <p class="servicios-help"><i class="fa-solid fa-shield-halved"></i> El registro se completa en el sitio de cada plataforma. WJS no solicita ni guarda contraseñas.</p>
+                </section>
             `;
             break;
     }
@@ -528,6 +560,10 @@ async function agregarProducto() {
         const categoria = document.getElementById('categoriaProducto')?.value;
         const descripcion = document.getElementById('descripcionProducto')?.value;
         const imagenUrl = document.getElementById('imagenProducto')?.value?.trim();
+        if (imagenUrl && !imagenUrl.includes('res.cloudinary.com')) {
+            mostrarError('Sube la imagen del producto con el selector para guardarla en Cloudinary.');
+            return;
+        }
         
         if (!nombre || isNaN(stock) || stock < 0 || 
             isNaN(precioCompra) || precioCompra < 0 || 
@@ -570,6 +606,31 @@ async function agregarProducto() {
     } catch (error) {
         console.error('Error al agregar producto:', error);
         mostrarError('❌ Error al agregar producto: ' + error.message);
+    }
+}
+
+async function subirImagenProducto(archivo) {
+    if (!archivo) return;
+    const campo = document.getElementById('imagenProducto');
+    const preview = document.getElementById('previewImagen');
+    const caja = document.getElementById('previewContainer');
+    if (!archivo.type.startsWith('image/')) return mostrarError('Selecciona un archivo de imagen.');
+    if (archivo.size > 10 * 1024 * 1024) return mostrarError('La imagen debe pesar menos de 10 MB.');
+    try {
+        mostrarError('Subiendo imagen a Cloudinary…', 'success');
+        const datos = new FormData();
+        datos.append('file', archivo);
+        datos.append('upload_preset', 'wjs_preset');
+        datos.append('folder', 'papeleria/productos');
+        const respuesta = await fetch('https://api.cloudinary.com/v1_1/fvgu3y66/image/upload', { method: 'POST', body: datos });
+        if (!respuesta.ok) throw new Error('Cloudinary rechazó la imagen. Revisa el preset wjs_preset.');
+        const imagen = await respuesta.json();
+        campo.value = imagen.secure_url;
+        preview.src = imagen.secure_url;
+        caja.style.display = 'block';
+        mostrarError('Imagen lista en Cloudinary.', 'success');
+    } catch (error) {
+        mostrarError(error.message);
     }
 }
 
@@ -1428,6 +1489,7 @@ function renderizarNotificaciones() {
                             style="background: none; border: 1px solid #7f00ff; color: #7f00ff; padding: 5px 12px; border-radius: 20px; font-size: 11px; cursor: pointer; transition: all 0.3s;">
                         Ver pedido
                     </button>
+                    <button onclick="prepararWhatsAppPedido('${notif.pedidoId}')" style="background:#e9f9ef;border:1px solid #c5efd3;color:#168349;padding:5px 12px;border-radius:20px;font-size:11px;cursor:pointer;margin-left:5px"><i class="fa-brands fa-whatsapp"></i> Avisar al cliente</button>
                 ` : ''}
             </div>
         `;
@@ -1488,6 +1550,17 @@ function cargarPedidoYNotificacion(pedidoId) {
     }, 500);
 }
 
+function prepararWhatsAppPedido(pedidoId) {
+    const pedido = pedidosPendientes.find(p => p.firebaseKey === pedidoId);
+    if (!pedido) return alert('No se encontró el pedido.');
+    abrirCentroWhatsApp();
+    const cliente = pedido.cliente || {};
+    const numero = cliente.whatsapp || cliente.telefono || pedido.whatsapp || pedido.telefono || '';
+    if (numero) document.getElementById('waTelefono').value = numero;
+    const nombre = cliente.nombre || pedido.clienteNombre || 'cliente';
+    document.getElementById('waMensaje').value = `Hola ${nombre}, te escribimos de Impresiones WJS sobre tu pedido #${String(pedidoId).slice(0,8)}. Su estado actual es: ${pedido.estado || 'pendiente'}.`;
+}
+
 /* =======================
    CERRAR TODOS LOS MODALES
 ======================= */
@@ -1510,15 +1583,26 @@ const urls = {
     google: "https://accounts.google.com/signup",
     apple: "https://appleid.apple.com/account",
     facebook: "https://www.facebook.com/r.php",
+    instagram: "https://www.instagram.com/accounts/emailsignup/",
     tiktok: "https://www.tiktok.com/signup"
 };
 
 function abrirServicio(tipo) {
-    abrirIframe(tipo);
+    const url = urls[tipo];
+    if (!url) {
+        mostrarMensaje('No encontramos la dirección de este servicio.', 'error');
+        return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 function abrirCuenta(tipo) {
-    abrirIframe(tipo);
+    const url = urls[tipo];
+    if (!url) {
+        mostrarMensaje('No encontramos la dirección de esta plataforma.', 'error');
+        return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 function abrirIframe(tipo) {

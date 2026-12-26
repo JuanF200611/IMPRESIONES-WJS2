@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Currículums - WJS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Librerías necesarias para el PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root { --azul-rey: #0033A0; --azul-cian: #00AEEF; --magenta: #E6007E; --gris-fondo: #f4f7f6; --gris-borde: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--gris-fondo); padding: 20px; }
+        .panel { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header h1 { color: var(--azul-rey); font-size: 20px; }
+        .btn-primary { background: var(--azul-cian); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-secondary { background: var(--azul-rey); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-danger { background: #EF4444; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .btn-success { background: #10B981; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        
+        .submenu { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--gris-borde); padding-bottom: 10px; }
+        .submenu button { background: transparent; border: none; padding: 10px 20px; font-size: 14px; font-weight: bold; color: #666; cursor: pointer; border-radius: 8px; }
+        .submenu button.active { background: var(--azul-rey); color: white; }
+        
+        .vista { display: none; } .vista.active { display: block; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 2px solid var(--gris-borde); border-radius: 8px; font-family: inherit; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        
+        .box-dinamico { border: 2px dashed var(--gris-borde); padding: 15px; border-radius: 8px; margin-bottom: 15px; background: #fafafa; position: relative; }
+        .btn-add { background: #10B981; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; margin-bottom: 20px; }
+        
+        .upload-box { border: 2px dashed var(--gris-borde); padding: 15px; text-align: center; border-radius: 8px; cursor: pointer; position: relative; margin-bottom: 10px; background: white; }
+        .upload-box input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .upload-box img { max-width: 100%; max-height: 100px; display: none; margin: 0 auto; }
+        
+        .upload-box.has-img { padding: 5px; border-style: solid; border-color: var(--azul-cian); }
+        .upload-box.has-img img { display: block; }
+        .upload-box.has-img #icon-foto,
+        .upload-box.has-img #text-foto,
+        .upload-box.has-img .upload-icon,
+        .upload-box.has-img .upload-text { display: none; }
+        .upload-box .btn-eliminar-img { display: none; }
+        .upload-box.has-img .btn-eliminar-img { display: flex; align-items: center; justify-content: center; }
+        
+        .cv-preview-container { background: #525659; padding: 30px; display: flex; flex-direction: column; align-items: center; gap: 30px; overflow-x: auto; border-radius: 12px; margin-top: 20px; display: none; }
+        .hoja-cv { width: 816px; min-height: 1056px; background: white; box-shadow: 0 0 15px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+        
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; overflow-y: auto; padding: 20px; }
+        .modal.show { display: block; }
+        .modal-actions { position: fixed; top: 20px; right: 20px; display: flex; gap: 10px; z-index: 1001; }
+        
+        .grid-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .plantilla-item { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer; transition: 0.2s; border: 3px solid transparent; display: flex; flex-direction: column; }
+        .plantilla-item:hover { transform: translateY(-5px); border-color: var(--azul-cian); }
+        .preview-container { width: 100%; height: 250px; overflow: hidden; position: relative; background: #e5e7eb; display: flex; justify-content: center; }
+        .preview-mini { width: 816px; min-height: 1056px; transform: scale(0.23); transform-origin: top center; position: absolute; top: 0; left: 50%; margin-left: -408px; pointer-events: none; box-shadow: 0 0 10px rgba(0,0,0,0.2); background: white; }
+        .plantilla-item .info { padding: 10px; text-align: center; background: white; z-index: 2; border-top: 1px solid #eee; }
+        .plantilla-item h3 { font-size: 13px; color: var(--azul-rey); margin-bottom: 2px; }
+        .plantilla-item p { font-size: 11px; color: #666; text-transform: uppercase; }
+        
+        .hoja-anexo { 
+            width: 816px; min-height: 1056px; background: white; box-shadow: 0 0 15px rgba(0,0,0,0.5); 
+            display: flex; padding: 40px; gap: 20px; align-items: center; justify-content: center; 
+        }
+        .hoja-anexo img { max-width: 48%; max-height: 450px; object-fit: contain; border: 1px solid #ddd; }
+        .hoja-anexo-full { 
+            width: 816px; min-height: 1056px; background: white; box-shadow: 0 0 15px rgba(0,0,0,0.5); 
+            padding: 40px; display: flex; justify-content: center; align-items: center; 
+        }
+        .hoja-anexo-full img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        
+        #ia-status { font-size: 13px; font-weight: bold; margin-left: 10px; color: #666; }
+        .btn-eliminar-img { position: absolute; top: 5px; right: 5px; background: #EF4444; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 12px; display: none; z-index: 2; }
+        
+        .tabs-galeria { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; }
+        .tabs-galeria button { background: #eee; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; color: #555; }
+        .tabs-galeria button.active { background: var(--azul-rey); color: white; }
+        
+        .tabla-guardados { width:100%; border-collapse:collapse; margin-top:20px; }
+        .tabla-guardados th { background:#f4f7f6; color:#0033A0; padding:12px; text-align:left; }
+        .tabla-guardados td { padding:12px; border-bottom:1px solid #eee; vertical-align:middle; }
+        .img-tabla-cv { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #ccc; }
+        .buscador-tabla { padding: 10px; width: 300px; border: 2px solid var(--gris-borde); border-radius: 8px; margin-bottom: 15px; }
+
+        .cert-preview-wrapper { position: relative; display: inline-block; width: 80px; height: 80px; }
+        .cert-preview-wrapper img { width: 80px; height: 80px; object-fit: cover; border-radius: 5px; border: 1px solid #ccc; }
+        .cert-preview-wrapper button { position: absolute; top: -6px; right: -6px; background: #EF4444; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; padding: 0; }
+    </style>
+    <link rel="stylesheet" href="css/wjs-polish.css">
+    <link rel="stylesheet" href="css/curriculum-modern.css">
+</head>
+<body>
+
+    <!-- Cargar las plantillas -->
+    <script src="plantillas.js"></script>
+
+    <div class="panel">
+        <div class="submenu">
+            <button id="tab-crear" class="active" onclick="cambiarVista('crear')"><i class="fa-solid fa-file-pen"></i> Crear / Editar CV</button>
+            <button id="tab-guardados" onclick="cambiarVista('guardados')"><i class="fa-solid fa-folder-open"></i> CV Guardados</button>
+        </div>
+
+        <div id="vista-crear" class="vista active">
+            <div class="header">
+                <h1>Generador de Currículum</h1>
+                <button class="btn-secondary" onclick="abrirGaleria()"><i class="fa-solid fa-layer-group"></i> Cambiar Plantilla</button>
+            </div>
+
+            <!-- IMPORTACIÓN CON IA -->
+            <div style="background: #e0f2fe; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 2px dashed var(--azul-cian);">
+                <h4 style="color: var(--azul-rey); margin-bottom: 10px;"><i class="fa-solid fa-robot"></i> Autocompletar con Inteligencia Artificial</h4>
+                <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Pega el texto desordenado del cliente. La IA lo leerá y colocará cada cosa en su lugar exacto.</p>
+                <textarea id="import-texto" placeholder="Pega aquí el texto..." style="height: 120px; border: 1px solid #ccc; border-radius: 5px; width: 100%; padding: 10px; margin-bottom: 10px;"></textarea>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn-primary" id="btn-ia" onclick="procesarConIA()"><i class="fa-solid fa-wand-magic-sparkles"></i> Ordenar con IA</button>
+                    <span id="ia-status"></span>
+                </div>
+            </div>
+
+            <!-- FORMULARIO -->
+            <div class="grid-2">
+                <div class="form-group"><label>Plantilla Seleccionada</label><input type="text" id="cv-plantilla-nombre" readonly style="background: #eee; font-weight: bold; color: var(--azul-rey);"></div>
+                <div class="form-group"><label>Cliente vinculado</label><select id="cv-cliente-link" onchange="vincularClienteSeleccionado()"><option value="">Sin vincular · escribir datos manualmente</option></select><small>Vincularlo permite encontrar el currículum desde la ficha del cliente.</small></div>
+                <div class="form-group"><label>Cédula / ID del Cliente *</label><input type="text" id="cv-id" placeholder="Ej: 402-0000000-0"></div>
+                <div class="form-group"><label>Nombre Completo *</label><input type="text" id="cv-nombre" onkeyup="generarPreview()"></div>
+                <div class="form-group"><label>Profesión / Título</label><input type="text" id="cv-profesion" onkeyup="generarPreview()"></div>
+                <div class="form-group"><label>Teléfono</label><input type="text" id="cv-tel" onkeyup="generarPreview()"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="cv-email" onkeyup="generarPreview()"></div>
+                <div class="form-group"><label>Dirección</label><input type="text" id="cv-dir" onkeyup="generarPreview()"></div>
+                <div class="form-group"><label>Habilidades (Separa por coma)</label><input type="text" id="cv-habilidades" placeholder="Ej: Excel, Trabajo en equipo..." onkeyup="generarPreview()"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Perfil / Objetivo General (Editable)</label>
+                <textarea id="cv-perfil" onkeyup="generarPreview()">Contribuir al éxito y desarrollo de la empresa, poniendo a disposición mis servicios. Aplicando y desarrollando a plenitud mis conocimientos adquiridos a través de la experiencia de trabajo y habilidades generales, completando una superación personal a través de estos.</textarea>
+            </div>
+
+            <h3 style="color:var(--azul-rey); margin: 20px 0 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Datos Personales (Opcional)</h3>
+            <div class="grid-2">
+                <!-- CAMBIO AQUÍ: Tipo de Documento + Número -->
+                <div class="form-group">
+                    <label>Tipo de Documento</label>
+                    <select id="cv-tipo-doc" onchange="generarPreview()" style="margin-bottom: 5px;">
+                        <option value="Cédula">Cédula</option>
+                        <option value="Pasaporte">Pasaporte</option>
+                    </select>
+                    <input type="text" id="cv-cedula-extra" onkeyup="generarPreview()" placeholder="Número de documento">
+                </div>
+                <div class="form-group"><label>Estado Civil</label><input type="text" id="cv-estado-civil" onkeyup="generarPreview()"></div>
+                <div class="form-group"><label>Fecha de Nacimiento</label><input type="text" id="cv-fecha-nac" onkeyup="generarPreview()"></div>
+                <div class="form-group"><label>Lugar de Nacimiento</label><input type="text" id="cv-lugar-nac" onkeyup="generarPreview()"></div>
+                <div class="form-group"><label>Nacionalidad</label><input type="text" id="cv-nacionalidad" onkeyup="generarPreview()"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Foto de Perfil (Opcional)</label>
+                <div class="upload-box" id="upload-foto-box" onclick="document.getElementById('cv-foto').click()">
+                    <input type="file" id="cv-foto" accept="image/*" onchange="previewImg(event, 'cv-foto-preview', 'icon-foto')">
+                    <i class="fa-solid fa-camera" style="font-size:24px; color:#ccc;" id="icon-foto"></i>
+                    <p style="font-size:12px; color:#666;" id="text-foto">Subir foto</p>
+                    <img id="cv-foto-preview">
+                    <button type="button" class="btn-eliminar-img" id="btn-eliminar-foto" onclick="eliminarFoto(event)">✕</button>
+                </div>
+            </div>
+
+            <h3 style="color:var(--azul-rey); margin: 20px 0 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Experiencia Laboral</h3>
+            <div id="contenedor-experiencias"></div>
+            <button class="btn-add" onclick="agregarExperiencia()"><i class="fa-solid fa-plus"></i> Agregar otra experiencia</button>
+
+            <h3 style="color:var(--azul-rey); margin: 20px 0 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Estudios Realizados</h3>
+            <div id="contenedor-educacion"></div>
+            <button class="btn-add" onclick="agregarEducacion()"><i class="fa-solid fa-plus"></i> Agregar otro estudio</button>
+
+            <h3 style="color:var(--azul-rey); margin: 20px 0 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Cursos Técnicos</h3>
+            <div id="contenedor-cursos"></div>
+            <button class="btn-add" onclick="agregarCurso()"><i class="fa-solid fa-plus"></i> Agregar otro curso</button>
+
+            <h3 style="color:var(--azul-rey); margin: 20px 0 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Referencias Personales</h3>
+            <div id="contenedor-referencias"></div>
+            <button class="btn-add" onclick="agregarReferencia()"><i class="fa-solid fa-plus"></i> Agregar otra referencia</button>
+
+            <!-- BOTONES DE ACCIÓN -->
+            <div class="header" style="justify-content: flex-start; gap: 10px; margin-top: 30px;">
+                <button class="btn-primary" onclick="generarPreview()">Actualizar Vista Previa</button>
+                <button class="btn-secondary" onclick="abrirModalDocs()">Anexar Documentos (Cédula/Certificados)</button>
+                <button class="btn-primary" style="background: var(--magenta);" onclick="guardarCV()"><i class="fa-solid fa-save"></i> Guardar Currículum</button>
+            </div>
+
+            <!-- VISTA PREVIA -->
+            <div class="cv-preview-container" id="cv-preview-container">
+                <div class="hoja-cv" id="hoja-cv"></div>
+                <div id="contenedor-anexos-preview"></div>
+            </div>
+        </div>
+
+        <!-- VISTA GUARDADOS -->
+        <div id="vista-guardados" class="vista">
+            <div class="header">
+                <h1>Currículums Guardados</h1>
+                <input type="text" class="buscador-tabla" id="buscador-cv" placeholder="🔍 Buscar por cédula o nombre..." onkeyup="filtrarTabla()">
+            </div>
+            <table class="tabla-guardados">
+                <thead><tr><th>Foto</th><th>Fecha</th><th>Cédula</th><th>Nombre</th><th>Plantilla</th><th>Acciones</th></tr></thead>
+                <tbody id="tbody-guardados"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL GALERÍA DE PLANTILLAS -->
+    <div class="modal" id="modalGaleria">
+        <div class="modal-actions"><button class="btn-secondary" onclick="cerrarModal()">Cerrar</button></div>
+        <div style="max-width: 1200px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px;">
+            <h2 style="color: var(--azul-rey); margin-bottom: 20px; text-align: center; font-size: 24px;">Elige tu Plantilla</h2>
+            
+            <div class="tabs-galeria">
+                <button class="active" onclick="filtrarGaleria('profesional', this)">Profesionales</button>
+                <button onclick="filtrarGaleria('basico', this)">Básicos</button>
+                <button onclick="filtrarGaleria('todos', this)">Ver Todas</button>
+            </div>
+
+            <div class="grid-galeria" id="galeria-contenedor"></div>
+        </div>
+    </div>
+
+    <!-- MODAL DOCUMENTOS ANEXOS MÚLTIPLES -->
+    <div class="modal" id="modalDocs">
+        <div class="modal-actions"><button class="btn-secondary" onclick="cerrarModal()">Cerrar</button></div>
+        <div style="max-width: 600px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px;">
+            <h2 style="color: var(--azul-rey); margin-bottom: 20px;">Anexos del Currículum</h2>
+            <p style="font-size:13px; color:#666; margin-bottom:15px;">Sube las fotos de la cédula (frente y atrás) y todos los certificados que necesites. El sistema generará una hoja para cada certificado.</p>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Cédula (Frente)</label>
+                    <div class="upload-box" id="box-cedula-frente" onclick="document.getElementById('doc-cedula-frente').click()">
+                        <input type="file" id="doc-cedula-frente" accept="image/*" onchange="cargarAnexo(event, 'cedulaFrente', 'preview-cedula-frente')">
+                        <i class="fa-solid fa-id-card upload-icon" style="font-size:24px; color:#ccc;" id="icon-cedula-frente"></i>
+                        <p class="upload-text" style="font-size:12px; color:#666;" id="text-cedula-frente">Subir cédula (frente)</p>
+                        <img id="preview-cedula-frente">
+                        <button type="button" class="btn-eliminar-img" id="btn-del-cedula-frente" onclick="eliminarAnexo(event, 'cedulaFrente', 'preview-cedula-frente', 'btn-del-cedula-frente', 'box-cedula-frente', 'icon-cedula-frente', 'text-cedula-frente')">✕</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Cédula (Atrás)</label>
+                    <div class="upload-box" id="box-cedula-atras" onclick="document.getElementById('doc-cedula-atras').click()">
+                        <input type="file" id="doc-cedula-atras" accept="image/*" onchange="cargarAnexo(event, 'cedulaAtras', 'preview-cedula-atras')">
+                        <i class="fa-solid fa-id-card upload-icon" style="font-size:24px; color:#ccc;" id="icon-cedula-atras"></i>
+                        <p class="upload-text" style="font-size:12px; color:#666;" id="text-cedula-atras">Subir cédula (atrás)</p>
+                        <img id="preview-cedula-atras">
+                        <button type="button" class="btn-eliminar-img" id="btn-del-cedula-atras" onclick="eliminarAnexo(event, 'cedulaAtras', 'preview-cedula-atras', 'btn-del-cedula-atras', 'box-cedula-atras', 'icon-cedula-atras', 'text-cedula-atras')">✕</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Certificados / Títulos (Múltiples)</label>
+                <div class="upload-box" id="box-certificados" onclick="document.getElementById('doc-certificados').click()">
+                    <input type="file" id="doc-certificados" accept="image/*" multiple onchange="cargarCertificados(event)">
+                    <i class="fa-solid fa-file-circle-plus upload-icon" style="font-size:24px; color:#ccc;"></i>
+                    <p class="upload-text" style="font-size:12px; color:#666;">Subir certificados (puedes seleccionar varios)</p>
+                </div>
+                <div id="preview-certificados" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cargar la lógica de Firebase y la app -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="js/printer-ui.js"></script>
+    <script src="js/app-curriculum.js"></script>
+    <script>
+        inicializarVinculoCliente();
+        if (new URLSearchParams(location.search).get('mode') === 'guardados') cambiarVista('guardados');
+    </script>
+</body>
+</html>

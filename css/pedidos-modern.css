@@ -1,0 +1,76 @@
+/* Diseño renovado del módulo de pedidos, preservando sus clases y eventos. */
+body:has(.pedidos-container) { padding: clamp(12px,2.1vw,26px); color: #19263b; background: radial-gradient(ellipse at 2% 0%,#e7f3ff 0,transparent 34%),#f3f6fb; }
+.pedidos-container { max-width: 1480px; }
+.pedidos-header { position: relative; overflow: hidden; margin-bottom: 17px; padding: clamp(20px,2.4vw,30px); text-align: left; border: 1px solid #e1e8f1; border-radius: 18px; background: linear-gradient(115deg,#10294e,#174b88 58%,#087e9e); box-shadow: 0 12px 28px rgba(18,61,112,.13); }
+.pedidos-header::after { content: ""; position: absolute; width: 210px; height: 210px; top: -130px; right: 5%; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; box-shadow: 0 0 0 30px rgba(255,255,255,.03),0 0 0 60px rgba(255,255,255,.025); }
+.pedidos-header h1 { position: relative; z-index: 1; justify-content: flex-start; margin-bottom: 6px; color: #fff; font-size: clamp(23px,2.2vw,30px); letter-spacing: -.5px; }
+.pedidos-header h1 i { color: #bcebf5; }
+.pedidos-header p { position: relative; z-index: 1; color: rgba(255,255,255,.78); font-size: 14px; }
+.filtros-container,.pedidos-lista-container { padding: clamp(16px,2vw,23px); border: 1px solid #e1e8f1; border-radius: 16px; background: #fff; box-shadow: 0 8px 25px rgba(30,51,82,.05); }
+.search-box { margin-bottom: 15px; }
+.search-box input,.filtro-group select { min-height: 43px; padding-top: 10px; padding-bottom: 10px; color: #243249; border: 1px solid #d8e2ed; border-radius: 10px; background: #fbfcfe; box-shadow: none; }
+.search-box input:focus,.filtro-group select:focus { border-color: #4384d6; box-shadow: 0 0 0 3px rgba(67,132,214,.12); }
+.search-box i,.filtro-group label i { color: #117d9b; }
+.filtros-grid { grid-template-columns: repeat(3,minmax(0,1fr)) auto; gap: 12px; }
+.filtro-group { gap: 6px; }
+.filtro-group label { color: #52617a; font-size: 11px; font-weight: 800; letter-spacing: .35px; text-transform: uppercase; }
+.btn-limpiar-filtros { min-height: 43px; height: 43px; padding: 0 15px; border-radius: 10px; background: #fff1f1; color: #b63c46; }
+.btn-limpiar-filtros:hover { transform: translateY(-1px); background: #ffe5e6; box-shadow: none; }
+.estadisticas { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 16px 0; }
+.stat-card { min-width: 0; padding: 15px; border: 1px solid #e1e8f1; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px rgba(30,51,82,.045); }
+.stat-card:hover { transform: translateY(-2px); border-color: #c7d8eb; box-shadow: 0 9px 20px rgba(30,68,112,.09); }
+.stat-icon { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 13px; font-size: 18px; }
+#statRecibidos .stat-icon { background: #eaf1ff; color: #315fac; }
+#statProceso .stat-icon { background: #eaf7fb; color: #1688a3; }
+#statRevision .stat-icon { background: #eef4ff; color: #517ad0; }
+#statDisponibles .stat-icon { background: #eaf7ef; color: #278252; }
+#statPagados .stat-icon { background: #eaf7ef !important; color: #278252; }
+#statPendientesPago .stat-icon { background: #fff4e5 !important; color: #b87413; }
+.stat-info h3 { margin-bottom: 2px; color: #1c2b43; font-size: 23px; }
+.stat-info p { color: #65738a; font-size: 12px; }
+.pedidos-lista-container { padding: 0; overflow: hidden; }
+.lista-header { margin: 0; padding: 18px 21px; border-bottom: 1px solid #e8edf4; }
+.lista-header h3 { color: #1d3558; font-size: 17px; }
+#totalPedidos { color: #315fac; background: #edf4ff; }
+.pedido-card { margin: 12px; border: 1px solid #e4eaf2; border-radius: 13px; box-shadow: 0 4px 14px rgba(30,51,82,.04); }
+.pedido-card:hover { transform: translateY(-1px); border-color: #c9d8eb; box-shadow: 0 8px 18px rgba(30,68,112,.08); }
+.pedido-header { gap: 14px; padding: 16px 18px; background: #fff; }
+.pedido-id { color: #20324e; font-size: 15px; }
+.pedido-cliente { margin-top: 6px; color: #53627a; }
+.pedido-cliente i { color: #16849f; }
+.pedido-estado { justify-content: flex-end; gap: 8px; }
+.estado-badge { padding: 7px 10px; border-radius: 8px; font-size: 10px; letter-spacing: .15px; }
+.estado-recibido { background: #315fac; }
+.estado-proceso { background: #1189a5; }
+.estado-revision { background: #567ed0; }
+.estado-disponible,.estado-entregado { background: #258052; }
+.badge-pago.estado-pagado { color: #187243; background: #e9f7ef; }
+.badge-pago.estado-pendiente { color: #9c5c06; background: #fff3df; }
+.badge-despacho { color: #6942a5; background: #f2ecfb; }
+.ubicacion-info { color: #426187; background: #eef4fa; }
+.btn-expandir { flex: 0 0 36px; width: 36px; height: 36px; color: #4971ad; background: #f2f6fb; }
+.pedido-card.expanded .pedido-detalles { padding: 17px 18px; border-top-color: #e8edf4; }
+.detalle-label { color: #8290a4; font-size: 10px; font-weight: 800; letter-spacing: .5px; }
+.detalle-value { color: #33445e; }
+.pedido-productos { border: 1px solid #e7edf5; background: #f8fafd; }
+.pedido-productos h4 { color: #294260; }
+.producto-item { gap: 10px; border-bottom-color: #e5ebf2; }
+.producto-cantidad { color: #315fac; background: #eaf1ff; }
+.pedido-total { color: #173e78; }
+.pedido-acciones { gap: 8px; }
+.pedido-acciones .btn-accion { min-height: 38px; border-radius: 9px; }
+.modal { backdrop-filter: blur(4px); }
+.modal-content { border: 1px solid #e2e8f0; border-radius: 17px; box-shadow: 0 24px 70px rgba(10,23,44,.24); }
+.modal-header { color: #fff; background: linear-gradient(115deg,#10294e,#174b88); }
+.detalles-modal .detalles-body { padding: 18px; }
+.modal-acciones { gap: 9px; padding: 15px 18px; border-top: 1px solid #e8edf4; background: #fbfcfe; }
+@media (max-width: 920px) { .filtros-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .estadisticas { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 620px) {
+  body:has(.pedidos-container) { padding: 10px; }
+  .filtros-grid,.estadisticas { grid-template-columns: 1fr; }
+  .pedido-header { align-items: flex-start; }
+  .pedido-estado { align-self: stretch; justify-content: flex-start; }
+  .pedido-id { font-size: 14px; }
+  .lista-header { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .pedido-card { margin: 9px; }
+}

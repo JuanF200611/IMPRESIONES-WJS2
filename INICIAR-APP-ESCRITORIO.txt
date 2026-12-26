@@ -1,0 +1,8 @@
+APP DE ESCRITORIO PAPELERÍA WJS
+
+1. Instala Node.js LTS si todavía no está instalado.
+2. Abre esta carpeta en una terminal.
+3. Ejecuta: npm install
+4. Inicia con: npm start (o abre desktop-app.cmd).
+
+La aplicación abre directamente login.html. En Configuración de impresión se puede seleccionar la impresora y guardar papel/copias para tickets, reportes y currículums.

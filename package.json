@@ -1,0 +1,20 @@
+{
+  "name": "impresiones-wjs-desktop",
+  "version": "1.0.0",
+  "author": "Papelería WJS",
+  "private": true,
+  "description": "Aplicación de escritorio de Papelería WJS",
+  "main": "desktop-main.cjs",
+  "scripts": { "start": "electron .", "dist:win": "electron-builder --win nsis --x64" },
+  "dependencies": { "electron-updater": "^6.6.2" },
+  "devDependencies": { "electron": "^45.8.2", "electron-builder": "^26.0.12" },
+  "build": {
+    "appId": "com.papeleriawjs.desktop",
+    "productName": "Papelería WJS",
+    "directories": { "output": "dist" },
+    "files": ["**/*", "!node_modules/.cache/**", "!dist/**", "!README.md"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "Papeleria-WJS-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Papelería WJS" },
+    "publish": [{ "provider": "github", "owner": "JuanF200611", "repo": "IMPRESIONES-WJS2", "releaseType": "release" }]
+  }
+}

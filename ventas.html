@@ -6,12 +6,14 @@
     <title>Ventas - Impresiones WJS</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/ventas.css">
+    <link rel="stylesheet" href="css/wjs-polish.css">
 </head>
 <body>
     <div class="ventas-container">
         <!-- HEADER -->
         <div class="ventas-header">
-            <input type="text" id="buscarProducto" placeholder="🔍 Buscar producto por ID o nombre">
+            <div class="ventas-title"><span>WJS · CAJA</span><strong>Punto de venta</strong></div>
+            <label class="buscar-producto-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="buscarProducto" placeholder="Buscar por nombre o código" aria-label="Buscar producto por nombre o código"></label>
             
             <select id="filtroCategoria">
                 <option value="">Todas las categorías</option>
@@ -24,24 +26,31 @@
             </select>
 
             <button id="btnSeleccionarCliente">
-                <i class="fa-solid fa-user"></i> Seleccionar Cliente
+                <i class="fa-solid fa-user-plus"></i> <span>Seleccionar cliente</span>
             </button>
         </div>
         
 
         <div class="ventas-body">
             <!-- PRODUCTOS -->
-            <div class="productos-grid" id="productosGrid">
-                <div class="producto-loading">
-                    <i class="fa-solid fa-spinner fa-spin"></i>
-                    <p>Cargando productos...</p>
+            <section class="catalogo-panel">
+                <div class="catalogo-heading"><div><span>CATÁLOGO</span><h2>Productos disponibles</h2></div><span id="resumenProductos">Inventario</span></div>
+                <div class="productos-grid" id="productosGrid">
+                    <div class="producto-loading">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Cargando productos...</p>
+                    </div>
                 </div>
-            </div>
+            </section>
 
             <!-- TICKET DE VENTA -->
             <div class="ticket-container">
+                <div class="ticket-brand">
+                    <img id="logoTicketVenta" src="ICONOS/LOGO_TICKET.png" alt="Logo Impresiones WJS">
+                    <div><strong>IMPRESIONES WJS</strong><span>COMPROBANTE DE VENTA</span></div>
+                </div>
                 <div class="ticket-header">
-                    <h2><i class="fa-solid fa-receipt"></i> Ticket de Venta</h2>
+                    <h2><i class="fa-solid fa-receipt"></i> Venta actual</h2>
                     <button class="btn-limpiar" id="btnLimpiarTicket">
                         <i class="fa-solid fa-trash"></i> Limpiar
                     </button>
@@ -314,6 +323,7 @@
         </div>
     </div>
 
+    <script src="js/printer-ui.js"></script>
     <script type="module" src="ventas.js"></script>
 </body>
 </html>

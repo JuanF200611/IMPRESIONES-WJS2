@@ -14,16 +14,17 @@ import {
 
 // Configuración de Firebase
 const firebaseConfig = {
-  apiKey: "AIzaSyB3xTYP7wKgvFvySX8ZkHqm0Tly8y4LcM4",
-  authDomain: "imprecioneswjs.firebaseapp.com",
-  databaseURL: "https://imprecioneswjs-default-rtdb.firebaseio.com",
-  projectId: "imprecioneswjs",
-  storageBucket: "imprecioneswjs.appspot.com",
-  appId: "1:923402098800:web:ef57d1e1bf1fdd758a3cb5"
+  apiKey: "AIzaSyC9-5mcCjKBKqxoofErdVZvxu9EotmyBjQ",
+  authDomain: "papeleriawjs-500ef.firebaseapp.com",
+  databaseURL: "https://papeleriawjs-500ef-default-rtdb.firebaseio.com",
+  projectId: "papeleriawjs-500ef",
+  storageBucket: "papeleriawjs-500ef.firebasestorage.app",
+  appId: "1:928945093419:web:7ec6866851f853bca1a36e"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+let logoTicketUrl = new URL('ICONOS/LOGO_TICKET.png', window.location.href).href;
 
 // ================= VARIABLES GLOBALES =================
 let carrito = [];
@@ -34,6 +35,7 @@ let clienteActual = {
   tipo: "general"
 };
 let productosDisponibles = [];
+let clientesVenta = [];
 let vendedorNombre = "";
 let ventasParaAnular = [];
 let ventaSeleccionadaAnular = null;
@@ -122,6 +124,7 @@ async function inicializarApp() {
   try {
     cargarVendedor();
     cargarImpresoraPredeterminada();
+    await cargarLogoTicketVenta();
     await cargarProductos();
     await cargarClientes();
     configurarEventListeners();
@@ -130,6 +133,20 @@ async function inicializarApp() {
   } catch (error) {
     console.error('Error:', error);
     mostrarMensaje('Error al inicializar: ' + error.message, 'error');
+  }
+}
+
+async function cargarLogoTicketVenta() {
+  try {
+    const snapshot = await get(ref(db, 'configuracion/logoTicket'));
+    if (snapshot.exists()) {
+      const value = snapshot.val();
+      logoTicketUrl = value.url || value || logoTicketUrl;
+    }
+    const image = document.getElementById('logoTicketVenta');
+    if (image) image.src = logoTicketUrl;
+  } catch (error) {
+    console.warn('Se usará el logo local del ticket:', error);
   }
 }
 
@@ -184,41 +201,14 @@ function renderProductos() {
   
   if (productosDisponibles.length === 0) {
     grid.innerHTML = `
-      <div style="text-align: center; padding: 40px;">
-        <p>No hay productos disponibles</p>
-      </div>
+      <div class="producto-empty"><i class="fa-solid fa-box-open"></i><strong>No hay productos disponibles</strong><span>El inventario activo aparecerá aquí.</span></div>
     `;
     return;
   }
   
-  let html = '';
-  productosDisponibles.forEach(producto => {
-    let imagenSrc = producto.imagenUrl && (producto.imagenUrl.startsWith('http://') || producto.imagenUrl.startsWith('https://'))
-      ? producto.imagenUrl
-      : 'https://via.placeholder.com/80x80?text=Producto';
-    
-    html += `
-      <div class="producto-card" data-key="${producto.firebaseKey}" data-nombre="${producto.nombre.toLowerCase()}" data-id="${(producto.id || producto.firebaseKey).toLowerCase()}" style="cursor: pointer; border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin: 8px; display: inline-block; width: calc(25% - 16px); min-width: 170px; vertical-align: top; background: white;">
-        <div style="text-align: center; height: 80px; display: flex; align-items: center; justify-content: center;">
-          <img src="${imagenSrc}" style="max-width: 70px; max-height: 70px; object-fit: contain;" onerror="this.src='https://via.placeholder.com/70x70?text=No'">
-        </div>
-        <div style="text-align: center; margin-top: 8px;">
-          <div style="font-weight: bold; font-size: 13px;">${producto.nombre.substring(0, 25)}</div>
-          <div style="color: #7f00ff; font-weight: bold; margin: 5px 0;">RD$${producto.precioVenta.toFixed(2)}</div>
-          <div style="font-size: 11px; color: #666;">Stock: ${producto.stock}uds</div>
-        </div>
-      </div>
-    `;
-  });
-  
-  grid.innerHTML = html;
-  
-  document.querySelectorAll('.producto-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const key = card.getAttribute('data-key');
-      seleccionarProducto(key);
-    });
-  });
+  renderizarTarjetasProductos(productosDisponibles);
+  const resumen = document.getElementById('resumenProductos');
+  if (resumen) resumen.textContent = `${productosDisponibles.length} productos`;
 }
 
 // ================= 🟢 BUSCADOR CORREGIDO Y FUNCIONAL =================
@@ -302,32 +292,38 @@ function renderProductosFiltrados(productos) {
   if (!grid) return;
   
   if (productos.length === 0) {
-    grid.innerHTML = '<div style="text-align: center; padding: 40px;">No hay productos que coincidan con la búsqueda</div>';
+    grid.innerHTML = '<div class="producto-empty"><i class="fa-solid fa-magnifying-glass"></i><strong>No encontramos productos</strong><span>Prueba otro nombre o categoría.</span></div>';
+    const resumen = document.getElementById('resumenProductos');
+    if (resumen) resumen.textContent = '0 resultados';
     return;
   }
   
-  let html = '';
-  productos.forEach(p => {
-    let imagenSrc = p.imagenUrl || 'https://via.placeholder.com/70x70?text=Producto';
-    html += `
-      <div class="producto-card" data-key="${p.firebaseKey}" style="cursor: pointer; border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin: 8px; display: inline-block; width: calc(25% - 16px); min-width: 160px; text-align: center; background: white;">
-        <div style="height: 70px; display: flex; align-items: center; justify-content: center;">
-          <img src="${imagenSrc}" style="max-width: 60px; max-height: 60px; object-fit: contain;" onerror="this.src='https://via.placeholder.com/60x60?text=No'">
-        </div>
-        <div style="font-weight: bold; margin-top: 8px; font-size: 12px;">${p.nombre.substring(0, 25)}</div>
-        <div style="color: #7f00ff; font-weight: bold; margin: 5px 0;">RD$${p.precioVenta.toFixed(2)}</div>
-        <div style="font-size: 11px; color: #666;">Stock: ${p.stock}uds</div>
-      </div>
-    `;
-  });
-  grid.innerHTML = html;
+  renderizarTarjetasProductos(productos);
+  const resumen = document.getElementById('resumenProductos');
+  if (resumen) resumen.textContent = `${productos.length} resultado${productos.length === 1 ? '' : 's'}`;
   
-  document.querySelectorAll('.producto-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const key = card.getAttribute('data-key');
-      seleccionarProducto(key);
-    });
-  });
+}
+
+function escaparHTML(valor) {
+  return String(valor ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function renderizarTarjetasProductos(productos) {
+  const grid = document.getElementById('productosGrid');
+  const html = productos.map(p => {
+    const stock = Number(p.stock) || 0;
+    const stockClase = stock <= 5 ? 'stock-bajo' : stock <= 15 ? 'stock-medio' : 'stock-alto';
+    const imagen = p.imagenUrl && /^https?:\/\//i.test(p.imagenUrl)
+      ? `<img src="${escaparHTML(p.imagenUrl)}" alt="${escaparHTML(p.nombre)}" loading="lazy" onerror="this.remove()">`
+      : '<i class="fa-solid fa-box-open producto-sin-imagen"></i>';
+    return `<button class="producto-card" type="button" data-key="${escaparHTML(p.firebaseKey)}" aria-label="Agregar ${escaparHTML(p.nombre)} al ticket">
+      <span class="producto-img">${imagen}</span>
+      <span class="producto-info"><span class="producto-card-top"><span class="producto-categoria">${escaparHTML(p.categoria || 'Producto')}</span><span class="producto-stock ${stockClase}">${stock} disp.</span></span>
+        <strong class="producto-nombre">${escaparHTML(p.nombre)}</strong><span class="producto-precio">RD$ ${Number(p.precioVenta || 0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2})}</span><span class="producto-id">${escaparHTML(p.id || p.firebaseKey)}</span>
+      </span></button>`;
+  }).join('');
+  grid.innerHTML = html;
+  grid.querySelectorAll('.producto-card').forEach(card => card.addEventListener('click', () => seleccionarProducto(card.dataset.key)));
 }
 
 async function seleccionarProducto(key) {
@@ -359,7 +355,7 @@ function actualizarVistaTicket() {
   if (!ticketItems || !totalElement) return;
   
   if (carrito.length === 0) {
-    ticketItems.innerHTML = `<div style="text-align: center; padding: 40px;">Agrega productos al carrito</div>`;
+    ticketItems.innerHTML = `<div class="ticket-vacio"><span class="ticket-vacio-icon"><i class="fa-solid fa-basket-shopping"></i></span><strong>El ticket está vacío</strong><p>Elige un producto del catálogo para comenzar.</p></div>`;
     totalElement.textContent = '0.00';
     return;
   }
@@ -372,21 +368,10 @@ function actualizarVistaTicket() {
     total += subtotal;
     
     html += `
-      <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #eee;">
-        <div style="flex: 2;">
-          <div><strong>${item.nombre}</strong></div>
-          <div style="font-size: 11px; color: #666;">${item.cantidad} x RD$${item.precio.toFixed(2)}</div>
-        </div>
-        <div style="text-align: right;">
-          <div><strong>RD$${subtotal.toFixed(2)}</strong></div>
-          <div style="display: flex; gap: 5px; margin-top: 5px;">
-            <button onclick="modificarCantidad(${index}, -1)" style="width: 28px; border: 1px solid #ddd; background: white; border-radius: 4px;">-</button>
-            <span style="min-width: 30px; text-align: center;">${item.cantidad}</span>
-            <button onclick="modificarCantidad(${index}, 1)" style="width: 28px; border: 1px solid #ddd; background: white; border-radius: 4px;">+</button>
-            <button onclick="eliminarDelCarrito(${index})" style="background: none; border: none; color: #c62828;">❌</button>
-          </div>
-        </div>
-      </div>
+      <article class="ticket-item">
+        <div class="ticket-item-info"><strong class="ticket-item-nombre">${escaparHTML(item.nombre)}</strong><span class="ticket-item-details">RD$ ${item.precio.toFixed(2)} c/u</span></div>
+        <div class="ticket-item-bottom"><div class="ticket-item-controls"><button type="button" aria-label="Quitar una unidad" onclick="modificarCantidad(${index}, -1)">−</button><span>${item.cantidad}</span><button type="button" aria-label="Agregar una unidad" onclick="modificarCantidad(${index}, 1)">+</button></div><strong class="ticket-item-subtotal">RD$ ${subtotal.toLocaleString('es-DO',{minimumFractionDigits:2})}</strong><button type="button" class="btn-eliminar-item" aria-label="Eliminar producto" onclick="eliminarDelCarrito(${index})"><i class="fa-solid fa-trash-can"></i></button></div>
+      </article>
     `;
   });
   
@@ -462,7 +447,8 @@ function limpiarCarrito() {
 async function cargarClientes() {
   try {
     const snapshot = await get(ref(db, 'usuarios/clientes'));
-    if (!snapshot.exists()) return;
+    clientesVenta = [];
+    if (!snapshot.exists()) { const list = document.getElementById('clientesLista'); if (list) list.innerHTML = '<div class="clientes-empty">Aún no hay clientes registrados.</div>'; return; }
     
     const clientesData = snapshot.val();
     let html = '';
@@ -470,23 +456,27 @@ async function cargarClientes() {
     for (const key in clientesData) {
       const c = clientesData[key];
       if (c && c.usuario) {
+        const nombre = `${c.nombre || ''} ${c.apellido || ''}`.trim() || c.usuario;
+        clientesVenta.push({ id: key, nombre, telefono: c.telefono || '', email: c.email || '', usuario: c.usuario });
         html += `
-          <div class="cliente-item" data-id="${c.usuario}" style="padding: 10px; border-bottom: 1px solid #eee; cursor: pointer;">
-            <div style="font-weight: bold;">${c.nombre || ''} ${c.apellido || ''}</div>
-            <div style="font-size: 11px; color: #666;">${c.telefono || 'Sin telefono'}</div>
-          </div>
+          <button type="button" class="cliente-item" data-id="${escaparHTML(key)}" aria-label="Seleccionar ${escaparHTML(nombre)}">
+            <span class="cliente-item-avatar"><i class="fa-solid fa-user"></i></span>
+            <span class="cliente-info"><strong>${escaparHTML(nombre)}</strong><small>${escaparHTML(c.telefono || 'Sin teléfono')} · @${escaparHTML(c.usuario)}</small></span>
+            <i class="fa-solid fa-chevron-right cliente-item-arrow"></i>
+          </button>
         `;
       }
     }
     
     const clientesLista = document.getElementById('clientesLista');
     if (clientesLista) {
-      clientesLista.innerHTML = html || '<div style="padding: 20px;">No hay clientes</div>';
+      clientesLista.innerHTML = html || '<div class="clientes-empty">Aún no hay clientes registrados.</div>';
     }
     
     document.querySelectorAll('.cliente-item').forEach(item => {
       item.addEventListener('click', () => {
-        seleccionarCliente(item.getAttribute('data-id'), item.querySelector('div:first-child').textContent);
+        const cliente = clientesVenta.find(c => c.id === item.getAttribute('data-id'));
+        if (cliente) seleccionarCliente(cliente.id, cliente.nombre, cliente);
       });
     });
   } catch (error) {
@@ -494,10 +484,12 @@ async function cargarClientes() {
   }
 }
 
-function seleccionarCliente(id, nombre) {
-  clienteActual = { id, nombre, tipo: 'registrado' };
+function seleccionarCliente(id, nombre, datos = {}) {
+  clienteActual = { id, nombre, tipo: 'registrado', telefono: datos.telefono || '', email: datos.email || '', usuario: datos.usuario || '' };
   const clienteNombreElem = document.getElementById('clienteNombre');
   if (clienteNombreElem) clienteNombreElem.textContent = nombre;
+  const detalles = document.getElementById('clienteDetalles');
+  if (detalles) detalles.innerHTML = `<p><i class="fa-solid fa-phone"></i> ${escaparHTML(datos.telefono || 'Teléfono no registrado')}${datos.email ? ` <span>·</span> <i class="fa-solid fa-envelope"></i> ${escaparHTML(datos.email)}` : ''}</p>`;
   cerrarModalClientes();
   mostrarMensaje(`Cliente: ${nombre}`, 'success');
 }
@@ -506,6 +498,8 @@ function seleccionarClienteGeneral() {
   clienteActual = { id: 'general', nombre: 'Publico general', tipo: 'general' };
   const clienteNombreElem = document.getElementById('clienteNombre');
   if (clienteNombreElem) clienteNombreElem.textContent = 'Publico general';
+  const detalles = document.getElementById('clienteDetalles');
+  if (detalles) detalles.innerHTML = '<p><i class="fa-solid fa-circle-info"></i> Venta sin cliente registrado</p>';
   cerrarModalClientes();
 }
 
@@ -698,7 +692,7 @@ function imprimirTicket(ventaId = '') {
 
     productosLista.forEach(item => {
         const nombre = (item.nombre || 'Producto').substring(0, 18);
-        const cantidad = (item.cantidad || 0).toFixed(2);
+        const cantidad = String(item.cantidad || 0);
         const subtotal = (item.precio || 0) * (item.cantidad || 0);
         const importe = `RD$${subtotal.toFixed(2)}`;
 
@@ -753,6 +747,7 @@ function imprimirTicket(ventaId = '') {
                 white-space: pre-wrap; 
                 text-align: left;
             }
+            .print-ticket-logo { width: 50mm; height: auto; max-height: 34mm; object-fit: contain; display: block; margin: 0 auto 5mm; filter: grayscale(1) contrast(1.5); }
             @media print { 
                 body { margin: 0; padding: 0; } 
                 pre { 
@@ -762,6 +757,12 @@ function imprimirTicket(ventaId = '') {
             }
         </style>
     `;
+
+    if (window.wjsPrinter) {
+        const htmlImpresion = `<!doctype html><html><head><meta charset="utf-8"><title>Ticket de venta</title>${estiloTicket}</head><body><img class="print-ticket-logo" src="${logoTicketUrl}" alt="Impresiones WJS"><pre>${ticket}</pre></body></html>`;
+        window.wjsPrinter.print('recibo', htmlImpresion, 'Ticket de venta');
+        return;
+    }
 
     const impresoraGuardada = localStorage.getItem('impresoraPredeterminada');
     
@@ -783,6 +784,7 @@ function imprimirTicket(ventaId = '') {
                 ${estiloTicket}
             </head>
             <body>
+                <img class="print-ticket-logo" src="${logoTicketUrl}" alt="Impresiones WJS">
                 <pre>${ticket}</pre>
                 <script>
                     window.onload = function() {
@@ -814,7 +816,7 @@ function mostrarVistaPreviaTicket(ticket) {
             <title>Ticket - Impresiones WJS</title>
             <style>
                 @page { margin: 0; size: 80mm auto; }
-                @media print { .btn-container { display: none; } }
+                @media print { .btn-container { display: none; } body { padding:0;background:#fff; }.ticket { width:80mm;margin:0;padding:6mm 4mm;box-shadow:none; } }
                 
                 body {
                     margin: 0;
@@ -855,7 +857,13 @@ function mostrarVistaPreviaTicket(ticket) {
                     box-shadow: 0 4px 10px rgba(0,0,0,0.2);
                     width: auto;
                     display: inline-block;
+                    width: 72mm;
+                    padding: 8mm 4mm;
+                    box-sizing: border-box;
+                    text-align: center;
                 }
+
+                .print-ticket-logo { width: 50mm; height: auto; max-height: 34mm; object-fit: contain; display: block; margin: 0 auto 5mm; filter: grayscale(1) contrast(1.5); }
                 
                 pre {
                     margin: 0;
@@ -878,6 +886,7 @@ function mostrarVistaPreviaTicket(ticket) {
             </div>
             
             <div class="ticket">
+                <img class="print-ticket-logo" src="${logoTicketUrl}" alt="Impresiones WJS">
                 <pre>${ticket}</pre>
             </div>
         </body>
@@ -1155,7 +1164,7 @@ function configurarEventListeners() {
   const buscarCliente = document.getElementById('buscarCliente');
   if (buscarCliente) {
     buscarCliente.addEventListener('input', function() {
-      const busqueda = this.value.toLowerCase();
+      const busqueda = this.value.trim().toLowerCase();
       document.querySelectorAll('.cliente-item').forEach(c => {
         c.style.display = c.textContent.toLowerCase().includes(busqueda) ? 'flex' : 'none';
       });

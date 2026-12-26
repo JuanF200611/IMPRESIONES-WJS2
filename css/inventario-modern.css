@@ -1,0 +1,44 @@
+/* Pulido visual del inventario dentro del panel administrativo. */
+.content:has(.inventario-container) { padding: clamp(13px, 2.1vw, 28px); }
+.inventario-container { max-width: 1540px; margin: 0 auto; padding: 0; color: #19263b; }
+.inventario-container > h1 { display: flex; align-items: center; gap: 13px; margin: 0 0 22px; padding: 23px 25px; color: #fff; border-radius: 18px; background: linear-gradient(115deg, #10294e, #174b88 58%, #087e9e); box-shadow: 0 12px 28px rgba(18,61,112,.16); font-size: clamp(22px,2.2vw,30px); letter-spacing: -.5px; }
+.inventario-container > h1::after { content: "PRODUCTOS · EXISTENCIAS · COSTOS"; margin-left: auto; color: rgba(255,255,255,.68); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.inventario-container > h1 i { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 14px; color: #d7f4ff; background: rgba(255,255,255,.13); font-size: 22px; }
+.form-inventario { margin: 0 0 22px; padding: clamp(17px,2vw,25px); border: 1px solid #e0e8f2; border-radius: 17px; background: #fff; box-shadow: 0 8px 26px rgba(30,51,82,.055); }
+.form-inventario h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 19px; color: #1d3558; font-size: 17px; }
+.form-inventario h3 i { color: #1198b7; }
+.form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-bottom: 17px; }
+.form-grid > div:has(> label), .imagen-container { min-width: 0; padding: 12px; border: 1px solid #e8edf4; border-radius: 12px; background: #fbfcfe; }
+.form-grid label { display: block; margin: 0 0 7px; color: #52617a; font-size: 11px; font-weight: 800; letter-spacing: .45px; text-transform: uppercase; }
+.form-inventario input, .form-inventario select, .form-inventario textarea { min-height: 44px; padding: 11px 13px; color: #243249; border: 1px solid #d9e2ed; border-radius: 10px; background: #fbfcfe; font-size: 14px; box-shadow: none; }
+.form-inventario input:focus, .form-inventario select:focus, .form-inventario textarea:focus { border-color: #4384d6; background: #fff; box-shadow: 0 0 0 3px rgba(67,132,214,.13); }
+.form-inventario input[readonly] { color: #63748d; background: #f0f4f9; }
+.form-grid > input, .form-grid > select, .form-grid > textarea { align-self: end; }
+.form-grid > input::placeholder, .form-grid > textarea::placeholder { color: #8290a4; }
+.imagen-container { grid-column: span 2; }
+.imagen-container input[type=file] { min-height: auto; padding: 9px; background: #fff; }
+.imagen-container input[type=url] { margin-top: 8px; }
+#previewContainer { display: flex; align-items: center; gap: 10px; }
+#previewImagen { width: 76px; height: 76px; max-width: 76px !important; max-height: 76px !important; object-fit: cover; border: 1px solid #dbe3ee !important; border-radius: 12px !important; background: #fff; }
+.imagen-container small { color: #687891 !important; }
+.btn-agregar { min-height: 44px; padding: 12px 18px; border-radius: 10px; background: linear-gradient(120deg,#087f9d,#1762bd); font-size: 14px; box-shadow: 0 6px 14px rgba(23,98,189,.16); }
+.btn-agregar:hover { transform: translateY(-1px); box-shadow: 0 9px 18px rgba(23,98,189,.22); }
+.tabla-wrapper { margin-top: 0; overflow: auto; border: 1px solid #e0e7f0; border-radius: 16px; background: #fff; box-shadow: 0 8px 26px rgba(30,51,82,.055); }
+.tabla-inventario { min-width: 1050px; border-collapse: separate; border-spacing: 0; }
+.tabla-inventario th { position: sticky; top: 0; z-index: 1; padding: 14px 12px; color: #52617a; border-bottom: 1px solid #e2e8f0; background: #f3f6fb; font-size: 10px; letter-spacing: .5px; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.tabla-inventario td { padding: 12px; border-bottom: 1px solid #edf1f6; color: #344258; font-size: 13px; }
+.tabla-inventario tbody tr:last-child td { border-bottom: 0; }
+.tabla-inventario tbody tr:hover { background: #f7faff; }
+.tabla-inventario .img-producto { width: 48px; height: 48px; border: 1px solid #e2e8f0; border-radius: 11px; background: #fff; }
+.tabla-inventario .stock-badge { display: inline-flex; min-width: 42px; justify-content: center; padding: 6px 10px; border: 1px solid transparent; font-size: 11px; }
+.tabla-inventario tfoot td, .tabla-inventario tr:last-child td[colspan] { color: #173e78; background: #f4f8fd; font-weight: 800; }
+.tabla-inventario button { min-width: 34px; min-height: 34px; border-radius: 9px !important; }
+#mensajeError { padding: 10px 12px; border-radius: 9px; background: #fff1f1; }
+@media (max-width:760px) {
+  .content:has(.inventario-container) { padding: 12px; }
+  .inventario-container > h1 { align-items: flex-start; flex-wrap: wrap; padding: 18px; font-size: 22px; }
+  .inventario-container > h1::after { flex-basis: 100%; margin-left: 60px; font-size: 8px; }
+  .form-grid { grid-template-columns: 1fr; gap: 10px; }
+  .imagen-container { grid-column: auto; }
+  .form-inventario > .btn-agregar { width: 100%; justify-content: center; }
+}
